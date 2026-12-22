@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>诗词查询</title>
+  </head>
+  <body>
+    <form id="searchForm">
+      <input type="text" name="title" placeholder="标题" />
+      <input type="text" name="author" placeholder="作者" />
+      <button type="submit">查询</button>
+    </form>
+
+    <div id="result"></div>
+
+    <script>
+      const form = document.getElementById("searchForm");
+      const resultEl = document.getElementById("result");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const formData = new FormData(form);
+
+        // 组装查询参数
+        const params = new URLSearchParams({
+          title: formData.get("title") || "",
+          author: formData.get("author") || "",
+          limit: 20,
+          offset: 0,
+        });
+
+        const url = `/api/poetries?${params.toString()}`;
+
+        try {
+          const res = await fetch(url, {
+            method: "GET",
+          });
+
+          if (!res.ok) {
+            throw new Error(`请求失败：${res.status}`);
+          }
+
+          const json = await res.json();
+
+          if (json.code !== "0") {
+            resultEl.innerHTML = `<p>${json.message || "请求失败"}</p>`;
+            return;
+          }
+
+          const list = json.data.list || [];
+
+          if (list.length === 0) {
+            resultEl.innerHTML = "<p>暂无数据</p>";
+            return;
+          }
+
+          resultEl.innerHTML = list
+            .map((item) => {
+              // tags 是 JSON 字符串，需要解析
+              let tags = [];
+              try {
+                tags = JSON.parse(item.tags);
+              } catch (err) {
+                tags = [];
+              }
+
+              return `
+            <div class="poetry-item">
+              <h3>${item.title}</h3>
+              <p>${item.dynasty} · ${item.author}</p>
+              <pre>${item.content}</pre>
+              <p>标签：${tags.join("、")}</p>
+            </div>
+          `;
+            })
+            .join("");
+        } catch (err) {
+          resultEl.innerHTML = `<p style="color:red">${err.message}</p>`;
+        }
+      });
+    </script>
+  </body>
+</html>

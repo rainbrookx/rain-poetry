@@ -27,9 +27,7 @@
     <!-- 主体 -->
     <div class="mx-auto w-full max-w-6xl my-3 px-4">
       <!-- 搜索面板：标题、作者 -->
-      <form
-        action=""
-        method="get"
+      <form id="searchForm"
         class="w-full max-w-3xl mx-auto my-3 p-6 bg-gray-50/80 border border-gray-300 rounded-lg shadow-sm backdrop-blur-sm relative overflow-hidden"
       >
         <!-- 水墨淡晕装饰，纯 Tailwind 实现 -->
@@ -111,7 +109,7 @@
               class="flex items-center gap-4 text-sm text-gray-500 font-serif"
             >
               <span>已选 <span id="selectedCount">0</span> 项</span>
-              <span>共 <span id="totalCount">0</span> 条</span>
+              <span>生成 DOCX</span>
             </div>
           </div>
 
