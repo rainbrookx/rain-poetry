@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tailwind 表格分页 · 每页10行</title>
+  <!-- 引入 Tailwind CSS (CDN) -->
+   <link rel="stylesheet" href="./lib/tailwind.css">
+</head>
+<body class="bg-gray-50 p-6 font-sans antialiased">
+
+  <!-- 卡片容器 -->
+  <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+
+    <!-- 表格标题区 (可选) -->
+    <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between bg-gray-50/50">
+      <h2 class="text-lg font-semibold text-gray-800">📋 用户列表</h2>
+      <span class="text-xs text-gray-500">共 <span id="total-records" class="font-medium">20</span> 条记录</span>
+    </div>
+
+    <!-- 表格容器 — 让表格横向滚动适应小屏，但这里列数少直接显示 -->
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <!-- 表头 -->
+        <thead class="bg-gray-100">
+          <tr>
+            <th scope="col" class="px-5 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">姓名</th>
+            <th scope="col" class="px-5 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">邮箱</th>
+            <th scope="col" class="px-5 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">角色</th>
+          </tr>
+        </thead>
+        <!-- 表格主体 — 由 JS 动态填充 -->
+        <tbody id="table-body" class="bg-white divide-y divide-gray-200 text-sm">
+          <!-- 数据行会通过 JavaScript 插入到这里 -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 分页控件 -->
+    <div class="px-5 py-4 bg-gray-50 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
+      
+      <!-- 左侧：当前显示范围 -->
+      <div class="text-gray-600">
+        显示第 <span id="range-start" class="font-medium">1</span> 到 <span id="range-end" class="font-medium">10</span> 条，共 <span id="total-records-pagination" class="font-medium">20</span> 条
+      </div>
+
+      <!-- 右侧：分页按钮组 -->
+      <div class="flex items-center gap-1">
+        <!-- 上一页 -->
+        <button id="prev-btn"
+                class="px-3 py-1.5 rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium shadow-sm"
+                aria-label="上一页">
+          ← 上一页
+        </button>
+
+        <!-- 页码容器 (动态生成) -->
+        <div id="page-numbers" class="flex items-center gap-1 mx-2">
+          <!-- 页码按钮会由 JS 动态渲染 -->
+        </div>
+
+        <!-- 下一页 -->
+        <button id="next-btn"
+                class="px-3 py-1.5 rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium shadow-sm"
+                aria-label="下一页">
+          下一页 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 数据与逻辑脚本 -->
+  <script>
+    (function() {
+      // ---------- 模拟数据 (20条，足够展示分页效果) ----------
+      const mockData = [
+        { name: '张伟', email: 'zhangwei@example.com', role: '管理员' },
+        { name: '李娜', email: 'lina@example.com', role: '编辑' },
+        { name: '王强', email: 'wangqiang@example.com', role: '用户' },
+        { name: '赵丽', email: 'zhaoli@example.com', role: '编辑' },
+        { name: '陈明', email: 'chenming@example.com', role: '用户' },
+        { name: '刘洋', email: 'liuyang@example.com', role: '管理员' },
+        { name: '周婷', email: 'zhouting@example.com', role: '用户' },
+        { name: '吴磊', email: 'wulei@example.com', role: '编辑' },
+        { name: '郑爽', email: 'zhengshuang@example.com', role: '用户' },
+        { name: '林峰', email: 'linfeng@example.com', role: '管理员' },
+        { name: '黄晓', email: 'huangxiao@example.com', role: '编辑' },
+        { name: '徐静', email: 'xujing@example.com', role: '用户' },
+        { name: '孙浩', email: 'sunhao@example.com', role: '用户' },
+        { name: '马丽', email: 'mali@example.com', role: '编辑' },
+        { name: '朱军', email: 'zhujun@example.com', role: '管理员' },
+        { name: '胡月', email: 'huyue@example.com', role: '用户' },
+        { name: '郭涛', email: 'guotao@example.com', role: '编辑' },
+        { name: '何洁', email: 'hejie@example.com', role: '用户' },
+        { name: '高远', email: 'gaoyuan@example.com', role: '用户' },
+        { name: '唐嫣', email: 'tangyan@example.com', role: '管理员' }
+      ];
+
+      // ---------- 配置 ----------
+      const PAGE_SIZE = 10;                // 每页10行
+      const totalRecords = mockData.length; // 20条
+
+      // 当前页码 (从1开始)
+      let currentPage = 1;
+
+      // 计算总页数
+      const totalPages = Math.ceil(totalRecords / PAGE_SIZE); // 2页
+
+      // ---------- DOM 元素 ----------
+      const tableBody = document.getElementById('table-body');
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const pageNumbersContainer = document.getElementById('page-numbers');
+      const rangeStartSpan = document.getElementById('range-start');
+      const rangeEndSpan = document.getElementById('range-end');
+      const totalRecordsSpan = document.getElementById('total-records');
+      const totalRecordsPaginationSpan = document.getElementById('total-records-pagination');
+
+      // 更新总数显示 (实际场景可以从接口获取，这里直接设置)
+      totalRecordsSpan.textContent = totalRecords;
+      totalRecordsPaginationSpan.textContent = totalRecords;
+
+      // ---------- 辅助函数: 获取当前页数据 ----------
+      function getCurrentPageData() {
+        const startIndex = (currentPage - 1) * PAGE_SIZE;
+        const endIndex = Math.min(startIndex + PAGE_SIZE, totalRecords);
+        return mockData.slice(startIndex, endIndex);
+      }
+
+      // ---------- 渲染表格 ----------
+      function renderTable() {
+        const pageData = getCurrentPageData();
+        // 清空 tbody
+        tableBody.innerHTML = '';
+
+        if (pageData.length === 0) {
+          // 如果没有任何数据(理论上不会发生，但兜底)
+          tableBody.innerHTML = `<tr><td colspan="3" class="px-5 py-8 text-center text-gray-500">暂无数据</td></tr>`;
+        } else {
+          // 逐行构建 (使用 fragment 优化性能)
+          const fragment = document.createDocumentFragment();
+          pageData.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-gray-50 transition-colors';
+            // 使用 innerHTML 插入三个单元格，安全转义（数据是静态的可信，但演示也加了简单的防XSS思路）
+            // 姓名
+            const tdName = document.createElement('td');
+            tdName.className = 'px-5 py-3 whitespace-nowrap text-gray-800 font-medium';
+            tdName.textContent = item.name;  // 使用textContent防止XSS
+            // 邮箱
+            const tdEmail = document.createElement('td');
+            tdEmail.className = 'px-5 py-3 whitespace-nowrap text-gray-600';
+            tdEmail.textContent = item.email;
+            // 角色
+            const tdRole = document.createElement('td');
+            tdRole.className = 'px-5 py-3 whitespace-nowrap';
+            // 根据角色添加一个小徽章样式
+            const roleSpan = document.createElement('span');
+            roleSpan.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium';
+            if (item.role === '管理员') {
+              roleSpan.classList.add('bg-purple-100', 'text-purple-800');
+            } else if (item.role === '编辑') {
+              roleSpan.classList.add('bg-blue-100', 'text-blue-800');
+            } else {
+              roleSpan.classList.add('bg-gray-100', 'text-gray-800');
+            }
+            roleSpan.textContent = item.role;
+            tdRole.appendChild(roleSpan);
+            
+            tr.appendChild(tdName);
+            tr.appendChild(tdEmail);
+            tr.appendChild(tdRole);
+            fragment.appendChild(tr);
+          });
+          tableBody.appendChild(fragment);
+        }
+
+        // 更新显示范围信息
+        const start = (currentPage - 1) * PAGE_SIZE + 1;
+        const end = Math.min(currentPage * PAGE_SIZE, totalRecords);
+        rangeStartSpan.textContent = start;
+        rangeEndSpan.textContent = end;
+      }
+
+      // ---------- 渲染分页按钮 (页码 + 上一页/下一页状态) ----------
+      function renderPagination() {
+        // 更新上一页/下一页禁用状态
+        prevBtn.disabled = (currentPage === 1);
+        nextBtn.disabled = (currentPage === totalPages);
+
+        // 清空页码容器
+        pageNumbersContainer.innerHTML = '';
+
+        // 生成页码按钮 (简单只生成所有页码，总页数少；如果页数多可改为省略号)
+        // 当前总页数为2，直接生成全部页码。更通用写法可以处理大量页数(此处简单为主)
+        for (let i = 1; i <= totalPages; i++) {
+          const pageBtn = document.createElement('button');
+          pageBtn.textContent = i;
+          // 基础样式
+          pageBtn.className = 'w-8 h-8 flex items-center justify-center rounded-md border text-sm font-medium transition-colors';
+          if (i === currentPage) {
+            // 当前页高亮
+            pageBtn.classList.add('bg-blue-600', 'border-blue-600', 'text-white', 'shadow-sm');
+          } else {
+            pageBtn.classList.add('border-gray-300', 'bg-white', 'text-gray-700', 'hover:bg-gray-100');
+          }
+          // 点击事件
+          pageBtn.addEventListener('click', () => {
+            if (i !== currentPage) {
+              currentPage = i;
+              renderTable();
+              renderPagination();
+            }
+          });
+          pageNumbersContainer.appendChild(pageBtn);
+        }
+      }
+
+      // ---------- 事件绑定: 上一页/下一页 ----------
+      prevBtn.addEventListener('click', () => {
+        if (currentPage > 1) {
+          currentPage--;
+          renderTable();
+          renderPagination();
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (currentPage < totalPages) {
+          currentPage++;
+          renderTable();
+          renderPagination();
+        }
+      });
+
+      // ---------- 初始化渲染 ----------
+      renderTable();
+      renderPagination();
+
+    })();
+  </script>
+</body>
+</html>

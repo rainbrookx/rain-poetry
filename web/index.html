@@ -26,7 +26,188 @@
 
     <!-- 主体 -->
     <div class="mx-auto w-full max-w-6xl my-3 px-4">
-      <h1>index.html</h1>
+      <!-- 搜索面板：标题、作者 -->
+      <form
+        action=""
+        method="get"
+        class="w-full max-w-3xl mx-auto my-3 p-6 bg-gray-50/80 border border-gray-300 rounded-lg shadow-sm backdrop-blur-sm relative overflow-hidden"
+      >
+        <!-- 水墨淡晕装饰，纯 Tailwind 实现 -->
+        <div
+          class="pointer-events-none absolute -top-10 -left-10 w-40 h-40 rounded-full bg-gray-400/10 blur-2xl"
+        ></div>
+        <div
+          class="pointer-events-none absolute -bottom-12 -right-8 w-48 h-48 rounded-full bg-gray-500/10 blur-3xl"
+        ></div>
+
+        <div class="relative flex flex-wrap items-end gap-5">
+          <div class="flex flex-col gap-2">
+            <label
+              for="title"
+              class="text-gray-700 text-sm tracking-widest font-serif"
+            >
+              标题
+            </label>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              placeholder="请输入诗词标题"
+              class="w-56 px-3 py-2 bg-white/70 border-b-2 border-gray-400 text-gray-800 placeholder-gray-400 outline-none transition-all duration-300 focus:border-gray-700 focus:bg-white/90 rounded-t-sm"
+            />
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label
+              for="author"
+              class="text-gray-700 text-sm tracking-widest font-serif"
+            >
+              作者
+            </label>
+            <input
+              type="text"
+              id="author"
+              name="author"
+              placeholder="请输入作者姓名"
+              class="w-56 px-3 py-2 bg-white/70 border-b-2 border-gray-400 text-gray-800 placeholder-gray-400 outline-none transition-all duration-300 focus:border-gray-700 focus:bg-white/90 rounded-t-sm"
+            />
+          </div>
+
+          <div class="flex gap-3 ml-auto">
+            <button
+              type="submit"
+              class="px-5 py-2 bg-gray-700 text-gray-50 font-serif tracking-widest rounded-sm hover:bg-gray-800 active:scale-95 transition-all duration-200 shadow-md"
+            >
+              搜 索
+            </button>
+            <button
+              type="reset"
+              class="px-5 py-2 bg-transparent text-gray-600 border border-gray-400 font-serif tracking-widest rounded-sm hover:bg-gray-200 active:scale-95 transition-all duration-200"
+            >
+              重 置
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div
+        class="w-full max-w-6xl mx-auto p-6 bg-gray-50/80 border border-gray-300 rounded-lg shadow-sm relative overflow-hidden"
+      >
+        <!-- 水墨淡晕装饰 -->
+        <div
+          class="pointer-events-none absolute -top-10 -left-10 w-40 h-40 rounded-full bg-gray-400/10 blur-2xl"
+        ></div>
+        <div
+          class="pointer-events-none absolute -bottom-12 -right-8 w-48 h-48 rounded-full bg-gray-500/10 blur-3xl"
+        ></div>
+
+        <div class="relative">
+          <!-- 表格标题 -->
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-serif text-gray-800 tracking-widest">
+              诗词名录
+            </h2>
+          </div>
+
+          <!-- 表格容器 -->
+          <div
+            class="overflow-x-auto border border-gray-300 rounded-sm bg-white/60"
+          >
+            <table class="w-full text-left font-serif text-gray-700">
+              <thead>
+                <tr class="bg-gray-200/80 border-b-2 border-gray-400">
+                  <th
+                    class="px-4 py-3 text-sm tracking-wider whitespace-nowrap"
+                  >
+                    ID
+                  </th>
+                  <th
+                    class="px-4 py-3 text-sm tracking-wider whitespace-nowrap"
+                  >
+                    标题
+                  </th>
+                  <th
+                    class="px-4 py-3 text-sm tracking-wider whitespace-nowrap"
+                  >
+                    内容
+                  </th>
+                  <th
+                    class="px-4 py-3 text-sm tracking-wider whitespace-nowrap"
+                  >
+                    朝代
+                  </th>
+                  <th
+                    class="px-4 py-3 text-sm tracking-wider whitespace-nowrap"
+                  >
+                    作者
+                  </th>
+                  <th
+                    class="px-4 py-3 text-sm tracking-wider whitespace-nowrap"
+                  >
+                    作者ID
+                  </th>
+                  <th
+                    class="px-4 py-3 text-sm tracking-wider whitespace-nowrap"
+                  >
+                    标签
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="poetryTableBody">
+                <!-- 数据由 JS 渲染 -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 分页区域 -->
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-4">
+            <!-- 左侧：总条数 -->
+            <div class="text-sm text-gray-600 font-serif">
+              共 <span id="totalCountBottom">0</span> 条记录
+            </div>
+
+            <!-- 右侧：分页控件 -->
+            <div class="flex flex-wrap items-center gap-2 text-sm font-serif">
+              <button
+                id="prevPage"
+                class="px-3 py-1.5 border border-gray-400 text-gray-600 rounded-sm hover:bg-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                上一页
+              </button>
+
+              <span class="px-3 py-1.5 text-gray-700">
+                第 <span id="currentPage">1</span> /
+                <span id="totalPages">1</span> 页
+              </span>
+
+              <button
+                id="nextPage"
+                class="px-3 py-1.5 border border-gray-400 text-gray-600 rounded-sm hover:bg-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                下一页
+              </button>
+
+              <div class="flex items-center gap-2 ml-2">
+                <span class="text-gray-600">跳至</span>
+                <input
+                  id="jumpPageInput"
+                  type="number"
+                  min="1"
+                  class="w-16 px-2 py-1.5 bg-white/70 border border-gray-400 rounded-sm text-gray-800 outline-none focus:border-gray-700"
+                />
+                <button
+                  id="jumpPageBtn"
+                  class="px-3 py-1.5 bg-gray-700 text-gray-50 rounded-sm hover:bg-gray-800 transition-colors"
+                >
+                  确定
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <script src="./js/index.js"></script>
   </body>
 </html>
