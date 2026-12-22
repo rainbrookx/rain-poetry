@@ -105,8 +105,14 @@
           <!-- 表格标题 -->
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-xl font-serif text-gray-800 tracking-widest">
-              诗词名录
+              古诗词名录
             </h2>
+            <div
+              class="flex items-center gap-4 text-sm text-gray-500 font-serif"
+            >
+              <span>已选 <span id="selectedCount">0</span> 项</span>
+              <span>共 <span id="totalCount">0</span> 条</span>
+            </div>
           </div>
 
           <!-- 表格容器 -->
@@ -116,6 +122,14 @@
             <table class="w-full text-left font-serif text-gray-700">
               <thead>
                 <tr class="bg-gray-200/80 border-b-2 border-gray-400">
+                  <th class="px-4 py-3 w-12">
+                    <input
+                      type="checkbox"
+                      id="selectAllPage"
+                      class="w-4 h-4 accent-gray-700 cursor-pointer"
+                      title="全选当前页"
+                    />
+                  </th>
                   <th
                     class="px-4 py-3 text-sm tracking-wider whitespace-nowrap"
                   >

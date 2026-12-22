@@ -24,7 +24,11 @@ const poetryList = [
 const pageSize = 20;
 let currentPage = 1;
 
+// 使用 Set 保存已选 poetry_id，翻页后选择状态不会丢失
+const selectedIds = new Set();
+
 const tableBody = document.getElementById("poetryTableBody");
+const totalCountEl = document.getElementById("totalCount");
 const totalCountBottomEl = document.getElementById("totalCountBottom");
 const currentPageEl = document.getElementById("currentPage");
 const totalPagesEl = document.getElementById("totalPages");
@@ -32,6 +36,8 @@ const prevBtn = document.getElementById("prevPage");
 const nextBtn = document.getElementById("nextPage");
 const jumpInput = document.getElementById("jumpPageInput");
 const jumpBtn = document.getElementById("jumpPageBtn");
+const selectAllPage = document.getElementById("selectAllPage");
+const selectedCountEl = document.getElementById("selectedCount");
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return "";
@@ -41,6 +47,26 @@ function escapeHtml(str) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
+}
+
+function updateSelectedCount() {
+  selectedCountEl.textContent = selectedIds.size;
+}
+
+function updateSelectAllState(pageData) {
+  if (pageData.length === 0) {
+    selectAllPage.checked = false;
+    selectAllPage.indeterminate = false;
+    return;
+  }
+
+  const selectedInPage = pageData.filter((item) =>
+    selectedIds.has(item.poetry_id),
+  ).length;
+
+  selectAllPage.checked = selectedInPage === pageData.length;
+  selectAllPage.indeterminate =
+    selectedInPage > 0 && selectedInPage < pageData.length;
 }
 
 function renderTable() {
@@ -57,6 +83,14 @@ function renderTable() {
     .map(
       (item) => `
       <tr class="border-b border-gray-200 hover:bg-gray-100/70 transition-colors">
+        <td class="px-4 py-3">
+          <input
+            type="checkbox"
+            class="row-checkbox w-4 h-4 accent-gray-700 cursor-pointer"
+            data-id="${item.poetry_id}"
+            ${selectedIds.has(item.poetry_id) ? "checked" : ""}
+          />
+        </td>
         <td class="px-4 py-3 text-gray-500 whitespace-nowrap">${escapeHtml(item.poetry_id)}</td>
         <td class="px-4 py-3 text-gray-800 font-medium whitespace-nowrap">${escapeHtml(item.title)}</td>
         <td class="px-4 py-3 text-gray-600 max-w-md">${escapeHtml(item.content)}</td>
@@ -69,6 +103,7 @@ function renderTable() {
     )
     .join("");
 
+  totalCountEl.textContent = total;
   totalCountBottomEl.textContent = total;
   currentPageEl.textContent = currentPage;
   totalPagesEl.textContent = totalPages;
@@ -77,7 +112,40 @@ function renderTable() {
   nextBtn.disabled = currentPage >= totalPages;
 
   jumpInput.max = totalPages;
+
+  updateSelectAllState(pageData);
+  updateSelectedCount();
+
+  // 单行选择
+  document.querySelectorAll(".row-checkbox").forEach((checkbox) => {
+    checkbox.addEventListener("change", (e) => {
+      const id = Number(e.target.dataset.id);
+
+      if (e.target.checked) {
+        selectedIds.add(id);
+      } else {
+        selectedIds.delete(id);
+      }
+
+      updateSelectAllState(pageData);
+      updateSelectedCount();
+    });
+  });
 }
+
+// 全选 / 取消全选当前页
+selectAllPage.addEventListener("change", () => {
+  const start = (currentPage - 1) * pageSize;
+  const pageData = poetryList.slice(start, start + pageSize);
+
+  if (selectAllPage.checked) {
+    pageData.forEach((item) => selectedIds.add(item.poetry_id));
+  } else {
+    pageData.forEach((item) => selectedIds.delete(item.poetry_id));
+  }
+
+  renderTable();
+});
 
 prevBtn.addEventListener("click", () => {
   if (currentPage > 1) {
