@@ -1,0 +1,92 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"log"
+	"net/http"
+
+	"github.com/rainbrookx/rain-poetry/internal/infrastructure/database"
+	"github.com/rainbrookx/rain-poetry/internal/model"
+)
+
+// 定义返回的数据结构
+type User struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+	Age  int    `json:"age"`
+}
+
+// 统一响应格式
+type Response struct {
+	Code int    `json:"code"`
+	Msg  string `json:"msg"`
+	Data any    `json:"data"`
+}
+
+// 处理 GET /api/user
+func userHandler(w http.ResponseWriter, r *http.Request) {
+	// 只允许 GET 请求
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// 设置响应头：JSON
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+
+	user := User{
+		ID:   1,
+		Name: "张三",
+		Age:  20,
+	}
+
+	resp := Response{
+		Code: 0,
+		Msg:  "success",
+		Data: user,
+	}
+
+	// 写入 JSON，状态码 200
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(resp)
+}
+
+func main1() {
+	http.HandleFunc("/", userHandler)
+
+	log.Println("server start on 127.0.0.1:8080")
+	log.Fatal(http.ListenAndServe("127.0.0.1:8080", nil))
+}
+
+func main() {
+	db, err := database.New("./data/poetry.db")
+	if err != nil {
+		fmt.Println("err...", err)
+		return
+	}
+
+	query := `
+		SELECT poetry_id, title, content, dynasty, author, author_id, tags
+		FROM poetries
+		WHERE poetry_id = ?
+		LIMIT 1
+	`
+
+	row := db.QueryRow(query, 1)
+
+	var p model.Poetry
+	_ = row.Scan(
+		&p.PoetryID,
+		&p.Title,
+		&p.Content,
+		&p.Dynasty,
+		&p.Author,
+		&p.AuthorID,
+		&p.Tags,
+	)
+
+	fmt.Println(p)
+
+	_ = db.Close()
+}

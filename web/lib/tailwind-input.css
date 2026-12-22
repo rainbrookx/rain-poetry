@@ -1,0 +1,7 @@
+/* 
+tailwindcss -i ./web/lib/tailwind-input.css -o ./web/lib/tailwind.css --watch
+*/
+
+@import "tailwindcss";
+
+
