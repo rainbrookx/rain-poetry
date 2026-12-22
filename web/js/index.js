@@ -93,11 +93,10 @@ function renderTable() {
         </td>
         <td class="px-4 py-3 text-gray-500 whitespace-nowrap">${escapeHtml(item.poetry_id)}</td>
         <td class="px-4 py-3 text-gray-800 font-medium whitespace-nowrap">${escapeHtml(item.title)}</td>
-        <td class="px-4 py-3 text-gray-600 max-w-md">${escapeHtml(item.content)}</td>
+        <td class="px-4 py-3 text-gray-600 max-w-md" title="${escapeHtml(item.content)}">${escapeHtml(item.content)}</td>
         <td class="px-4 py-3 text-gray-600 whitespace-nowrap">${escapeHtml(item.dynasty)}</td>
         <td class="px-4 py-3 text-gray-700 whitespace-nowrap">${escapeHtml(item.author)}</td>
-        <td class="px-4 py-3 text-gray-500 whitespace-nowrap">${escapeHtml(item.author_id)}</td>
-        <td class="px-4 py-3 text-gray-600 whitespace-nowrap">${escapeHtml(item.tags)}</td>
+        <td class="px-4 py-3 text-gray-600 whitespace-nowrap" title="${escapeHtml(item.tags)}">${escapeHtml(item.tags)}</td>
       </tr>
     `,
     )
