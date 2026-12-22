@@ -8,7 +8,7 @@ import (
 )
 
 type DB struct {
-	*sql.DB
+	DB *sql.DB
 }
 
 func New(path string) (*DB, error) {
