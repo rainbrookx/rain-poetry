@@ -41,7 +41,7 @@ func HandleSearchPoetries(db *sql.DB) http.HandlerFunc {
 			limit = 100
 		}
 
-		poetries, err := queryPoetries(db, qTitle, qAuthor, limit, offset)
+		poetries, totalCount, err := queryPoetries(db, qTitle, qAuthor, limit, offset)
 		if err != nil {
 			log.Printf("query poetries error: %v", err)
 			dto.Fail(w, "query failed")
@@ -49,9 +49,10 @@ func HandleSearchPoetries(db *sql.DB) http.HandlerFunc {
 		}
 
 		dto.Success(w, map[string]any{
-			"list":   poetries,
-			"limit":  limit,
-			"offset": offset,
+			"list":       poetries,
+			"limit":      limit,
+			"offset":     offset,
+			"totalCount": totalCount,
 		})
 	}
 }
@@ -74,9 +75,10 @@ func parseNonNegativeInt(s string) (int, error) {
 	return n, nil
 }
 
-// queryPoetries 按标题、作者条件查询诗词列表
 // qTitle / qAuthor 为空时表示该条件不参与过滤
-func queryPoetries(db *sql.DB, qTitle, qAuthor string, limit, offset int) ([]model.Poetry, error) {
+// 返回值：当前页数据、过滤后总数、错误
+// queryPoetries 按标题、作者条件分页查询诗词列表，并返回符合条件的总数
+func queryPoetries(db *sql.DB, qTitle, qAuthor string, limit, offset int) ([]model.Poetry, int64, error) {
 	// 动态拼接 WHERE 条件，参数全部走占位符，防注入
 	where := "WHERE 1=1"
 	args := make([]any, 0, 4)
@@ -90,21 +92,32 @@ func queryPoetries(db *sql.DB, qTitle, qAuthor string, limit, offset int) ([]mod
 		args = append(args, "%"+qAuthor+"%")
 	}
 
+	// 1) 先查总数（同一个 WHERE，不带 LIMIT/OFFSET）
+	var total int64
+	countQuery := `SELECT COUNT(*) FROM poetries ` + where
+	if err := db.QueryRow(countQuery, args...).Scan(&total); err != nil {
+		return nil, 0, err
+	}
+
+	// 2) 再查当前页数据
 	query := `SELECT poetry_id, title, content, dynasty, author, author_id, tags
 	          FROM poetries ` + where + `
 	          ORDER BY poetry_id
 	          LIMIT ? OFFSET ?`
 
-	args = append(args, limit, offset)
+	// 注意：复制一份 args 再 append，避免影响后续可能的复用
+	dataArgs := make([]any, 0, len(args)+2)
+	dataArgs = append(dataArgs, args...)
+	dataArgs = append(dataArgs, limit, offset)
 
-	rows, err := db.Query(query, args...)
+	rows, err := db.Query(query, dataArgs...)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer func(rows *sql.Rows) {
 		err = rows.Close()
 		if err != nil {
-
+			log.Println(err.Error())
 		}
 	}(rows)
 
@@ -120,12 +133,12 @@ func queryPoetries(db *sql.DB, qTitle, qAuthor string, limit, offset int) ([]mod
 			&p.AuthorID,
 			&p.Tags,
 		); err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		poetries = append(poetries, p)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, err
+		return nil, 0, err
 	}
-	return poetries, nil
+	return poetries, total, nil
 }
