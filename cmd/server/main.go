@@ -16,7 +16,14 @@ import (
 	"github.com/rainbrookx/rain-poetry/internal/infrastructure/database"
 )
 
+const testFlag = false
+
 func main() {
+	if testFlag {
+		log.Println("[ testFlag = true ] 当前为测试情况")
+		return
+	}
+
 	subFS, err := fs.Sub(rainPoetry.WebFS, "web")
 	if err != nil {
 		log.Fatal("静态资源加载失败", err.Error())

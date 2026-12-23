@@ -11,6 +11,7 @@ import (
 	"os"
 	"regexp"
 	"strconv"
+	"strings"
 
 	docx "github.com/mmonterroca/docxgo/v2"
 	"github.com/mmonterroca/docxgo/v2/domain"
@@ -22,34 +23,76 @@ const (
 	cmPerInch    = 2.54
 )
 
+type DocxConfig struct {
+	// 上边距，单位厘米
+	MarginTop float64
+
+	// 下边距，单位厘米
+	MarginBottom float64
+
+	// 左边距，单位厘米
+	MarginLeft float64
+
+	// 右边距，单位厘米
+	MarginRight float64
+
+	// 文档分栏数量
+	ColumnCount int
+
+	// 生成的 DOCX 文件名
+	DocxFilename string
+
+	// 文档默认字体
+	Font domain.Font
+
+	// 默认字号，单位：half-points
+	FontSize int
+
+	// 是否添加页码（1 = 添加，非1 = 不添加）默认零值时不添加页码
+	EnablePageNumber int
+}
+
 // GenPoetryDocx 生成诗词的 docx 文档，margin 单位厘米
-func GenPoetryDocx(poetryList *[]model.Poetry, marginTop, marginBottom, marginLeft, marginRight float64, columnCount int, docxFilename string, w http.ResponseWriter) error {
+func GenPoetryDocx(poetryList *[]model.Poetry, docxConfig *DocxConfig, w http.ResponseWriter) error {
 	var err error
+
+	// 合并默认值
+	mergeDocxConfig(docxConfig)
+
 	// 新建文档
 	doc := docx.NewDocument()
 
-	// 获取默认节，设置：分栏、页边距
+	// 获取默认节，设置：分栏、页边距、页码
 	section, err := doc.DefaultSection()
 	if err != nil {
 		return err
 	}
 
-	// 设置分栏
-	if err = section.SetColumns(columnCount); err != nil {
+	// 1. 设置分栏
+	if err = section.SetColumns(docxConfig.ColumnCount); err != nil {
 		return err
 	}
 
-	// 设置上下左右页边距（单位：twips）
+	// 2. 设置上下左右页边距（单位：twips）
 	// 1 英寸 = 1440 twips，1 厘米 大约 567 twips
 	margins := domain.Margins{
-		Top:    cmToTwipInt(marginTop),
-		Bottom: cmToTwipInt(marginBottom),
-		Left:   cmToTwipInt(marginLeft),
-		Right:  cmToTwipInt(marginRight),
+		Top:    cmToTwipInt(docxConfig.MarginTop),
+		Bottom: cmToTwipInt(docxConfig.MarginBottom),
+		Left:   cmToTwipInt(docxConfig.MarginLeft),
+		Right:  cmToTwipInt(docxConfig.MarginRight),
 	}
 	if err = section.SetMargins(margins); err != nil {
 		return err
 	}
+
+	// 3. 设置页码
+	if docxConfig.EnablePageNumber == 1 {
+		if err = addFooterWithPageNumber(section); err != nil {
+			return err
+		}
+	}
+
+	// -------------------------------------
 
 	// 添加段落
 	para, err := doc.AddParagraph()
@@ -72,7 +115,7 @@ func GenPoetryDocx(poetryList *[]model.Poetry, marginTop, marginBottom, marginLe
 	// 在系统临时目录创建一个名为 "docx-<随机>.tmp" 的文件
 	tmpFile, err := os.CreateTemp("", "rain-poetry-*.tmp.docx")
 	if err != nil {
-		return fmt.Errorf("创建临时文件失败: %w", err)
+		return err
 	}
 	tmpPath := tmpFile.Name()
 	log.Println("临时文件路径:", tmpPath)
@@ -85,7 +128,7 @@ func GenPoetryDocx(poetryList *[]model.Poetry, marginTop, marginBottom, marginLe
 
 	// 先写到临时文件
 	if err = doc.SaveAs(tmpPath); err != nil {
-		return fmt.Errorf("保存临时 docx 失败: %w", err)
+		return err
 	}
 
 	// 读取临时文件，添加分栏线
@@ -102,21 +145,110 @@ func GenPoetryDocx(poetryList *[]model.Poetry, marginTop, marginBottom, marginLe
 		return err
 	}
 
-	if err = enableColumnSeparators(src, fi.Size(), docxFilename, w); err != nil {
+	if err = enableColumnSeparators(src, fi.Size(), docxConfig.DocxFilename, w); err != nil {
 		return err
 	}
 
 	return nil
 }
 
-// 厘米转 Twip（浮点）
+// mergeDocxConfig 合并默认值
+func mergeDocxConfig(cfg *DocxConfig) {
+	def := defaultDocxConfig()
+
+	marginMin := 1.0
+	marginMax := 10.0
+
+	if cfg.MarginTop < marginMin || cfg.MarginTop > marginMax {
+		cfg.MarginTop = def.MarginTop
+	}
+
+	if cfg.MarginBottom < marginMin || cfg.MarginBottom > marginMax {
+		cfg.MarginBottom = def.MarginBottom
+	}
+
+	if cfg.MarginLeft < marginMin || cfg.MarginLeft > marginMax {
+		cfg.MarginLeft = def.MarginLeft
+	}
+
+	if cfg.MarginRight < marginMin || cfg.MarginRight > marginMax {
+		cfg.MarginRight = def.MarginRight
+	}
+
+	if cfg.ColumnCount <= 0 || cfg.ColumnCount >= 4 {
+		cfg.ColumnCount = def.ColumnCount
+	}
+
+	if strings.TrimSpace(cfg.DocxFilename) == "" {
+		cfg.DocxFilename = def.DocxFilename
+	}
+
+	if cfg.Font.Name == "" {
+		cfg.Font = def.Font
+	}
+
+	if cfg.EnablePageNumber != 1 {
+		cfg.EnablePageNumber = def.EnablePageNumber
+	}
+}
+
+// defaultDocxConfig 默认值 {
+func defaultDocxConfig() DocxConfig {
+	return DocxConfig{
+		MarginTop:        1.0,
+		MarginBottom:     1.0,
+		MarginLeft:       1.0,
+		MarginRight:      1.0,
+		ColumnCount:      2,
+		DocxFilename:     "rain-poetry.docx",
+		Font:             domain.Font{},
+		FontSize:         0,
+		EnablePageNumber: 0,
+	}
+}
+
+// cmToTwip 厘米转 Twip（浮点）
 func cmToTwip(cm float64) float64 {
 	return cm * twipsPerInch / cmPerInch
 }
 
-// 厘米转 Twip（整数，四舍五入）
+// cmToTwipInt 厘米转 Twip（整数，四舍五入）
 func cmToTwipInt(cm float64) int {
 	return int(math.Round(cmToTwip(cm)))
+}
+
+// addFooterWithPageNumber 添加 footer 页码：格式："第 X 页 共 Y 页"
+func addFooterWithPageNumber(section domain.Section) error {
+	footer, err := section.Footer(domain.FooterDefault)
+	if err != nil {
+		return err
+	}
+
+	para, _ := footer.AddParagraph()
+	_ = para.SetAlignment(domain.AlignmentCenter)
+
+	// "第 X 页 共 Y 页"
+	// "第 "
+	r1, _ := para.AddRun()
+	_ = r1.AddText("第 ")
+
+	// 当前页码：PAGE
+	r2, _ := para.AddRun()
+	_ = r2.AddField(docx.NewPageNumberField())
+
+	// " 页 共 "
+	r3, _ := para.AddRun()
+	_ = r3.AddText(" 页 共 ")
+
+	// 总页数：NUMPAGES
+	r4, _ := para.AddRun()
+	_ = r4.AddField(docx.NewPageCountField())
+
+	// " 页"
+	r5, _ := para.AddRun()
+	_ = r5.AddText(" 页")
+
+	return nil
 }
 
 // enableColumnSeparators 从 r 读取源 docx，处理后写入HTTP响应
@@ -127,7 +259,7 @@ func enableColumnSeparators(r io.ReaderAt, size int64, filename string, w http.R
 	// 1. 从内存/源读取 zip
 	zr, err := zip.NewReader(r, size)
 	if err != nil {
-		return fmt.Errorf("打开源 zip 失败: %w", err)
+		return err
 	}
 
 	// 2. 写入内存 buffer
@@ -144,7 +276,7 @@ func enableColumnSeparators(r io.ReaderAt, size int64, filename string, w http.R
 
 	// 4. 显式 Close，确保 zip 中央目录写入文件
 	if err = zw.Close(); err != nil {
-		return fmt.Errorf("写入目标 zip 失败: %w", err)
+		return err
 	}
 
 	// 5. 设置响应头（先 header 后 body）
@@ -156,7 +288,7 @@ func enableColumnSeparators(r io.ReaderAt, size int64, filename string, w http.R
 
 	// 6. 写出（首次 Write 会提交 200 状态码）
 	if _, err = w.Write(buf.Bytes()); err != nil {
-		return fmt.Errorf("写出响应失败: %w", err)
+		return err
 	}
 
 	return nil

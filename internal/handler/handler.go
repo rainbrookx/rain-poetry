@@ -62,9 +62,20 @@ func HandleSearchPoetries(db *sql.DB) http.HandlerFunc {
 func HandleGenBySelected() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		margin := 2.0
-		columnCount := 2
-		err := util.GenPoetryDocx(&[]model.Poetry{}, margin, margin, margin, margin, columnCount, "test.docx", w)
-		log.Fatal(err)
+
+		docxConfig := util.DocxConfig{
+			MarginTop:        margin,
+			MarginBottom:     margin,
+			MarginLeft:       margin,
+			MarginRight:      margin,
+			ColumnCount:      2,
+			EnablePageNumber: 1,
+		}
+
+		err := util.GenPoetryDocx(&[]model.Poetry{}, &docxConfig, w)
+		if err != nil {
+			log.Fatal(err)
+		}
 	}
 }
 
