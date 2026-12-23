@@ -276,7 +276,7 @@ func addToDocxPoetryList(doc domain.Document, poetryList *[]model.Poetry) error 
 func renderPoetryTemplate(poetry model.Poetry) (string, error) {
 	var err error
 	// 定义模板
-	tpl := `{{.Content}}\n——{{.Dynasty}}·{{.Author}}《{{.Title}}》（ID：{{.PoetryID}}）`
+	tpl := "{{.PoetryID}}、\n{{.Content}}\n——{{.Dynasty}}·{{.Author}}《{{.Title}}》"
 
 	// 解析模板
 	t, err := template.New("template-poetry").Parse(tpl)

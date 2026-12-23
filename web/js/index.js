@@ -75,8 +75,15 @@ async function renderTable() {
 
   // 渲染：表格
   poetryTableBodyEl.innerHTML = poetryList
-    .map(
-      (item) => `
+    .map((item) => {
+      // tags 是 JSON 字符串，需要解析
+      let tags = [];
+      try {
+        tags = JSON.parse(item.tags);
+      } catch (err) {
+        tags = [];
+      }
+      return `
       <tr class="border-b border-gray-200 hover:bg-gray-100/70 transition-colors">
         <td class="px-4 py-3">
           <input
@@ -97,12 +104,12 @@ async function renderTable() {
         <td class="px-4 py-3 text-gray-700">
           <div class="line-clamp-3">${escapeHtml(item.author)}</div>
         </td>
-        <td class="px-4 py-3 text-gray-600" title="${escapeHtml(item.tags)}">
-          <div class="line-clamp-3">${escapeHtml(item.tags)}</div>
+        <td class="px-4 py-3 text-gray-600" title="${escapeHtml(tags.join("、"))}">
+          <div class="line-clamp-3">${escapeHtml(tags.join("、"))}</div>
         </td>
       </tr>
-    `,
-    )
+    `;
+    })
     .join("");
 
   // 渲染：总数、分页数据
@@ -177,6 +184,18 @@ selectAllPageEl.addEventListener("change", () => {
 searchFormEl.addEventListener("submit", (e) => {
   e.preventDefault();
   currentPage = 1;
+
+  // 从表单中收集数据
+  const formData = new FormData(searchFormEl);
+  const params = new URLSearchParams(formData);
+
+  // 拼接当前路径和 query
+  const url = new URL(window.location.href);
+  url.search = params.toString();
+
+  // 更新地址栏，不刷新页面
+  window.history.pushState({}, "", url.toString());
+
   renderTable();
 });
 
@@ -226,6 +245,23 @@ jumpPageInputEl.addEventListener("keydown", (e) => {
 // 生成 DOCX
 genDocxBtnEl.addEventListener("click", () => {
   console.log("生成 DOCX：", selectedIds);
-})
+});
 
 renderTable();
+
+function loadSearchForm() {
+  // 解析 URL 查询参数
+  const params = new URLSearchParams(window.location.search);
+
+  const title = params.get("title");
+  if (title !== null && searchFormEl.title) {
+    searchFormEl.title.value = title;
+  }
+
+  const author = params.get("author");
+  if (author !== null && searchFormEl.author) {
+    searchFormEl.author.value = author;
+  }
+}
+
+loadSearchForm();
