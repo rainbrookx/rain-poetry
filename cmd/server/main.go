@@ -1,9 +1,15 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"io/fs"
 	"log"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	rainPoetry "github.com/rainbrookx/rain-poetry"
 	"github.com/rainbrookx/rain-poetry/internal/handler"
@@ -18,17 +24,60 @@ func main() {
 	}
 
 	// 添加静态文件
-	http.Handle("/", http.FileServerFS(subFS))
+	mux := http.NewServeMux()
+	mux.Handle("/", http.FileServerFS(subFS))
 
 	// 启动数据库
 	db, err := database.New("./data/poetry.db")
 	if err != nil {
-		log.Println("err...", err)
+		log.Fatal("数据库初始化失败:", err)
 		return
 	}
 
-	http.HandleFunc("/api/poetries", handler.HandleSearchPoetries(db.DB))
+	// 数据库关闭：放在 main 最外层，保证正常退出时执行
+	defer func() {
+		if err = db.Close(); err != nil {
+			log.Printf("关闭数据库失败: %v", err)
+		} else {
+			log.Println("数据库已关闭")
+		}
+	}()
 
-	log.Println("listening on 127.0.0.1:8080")
-	log.Fatal(http.ListenAndServe("127.0.0.1:8080", nil))
+	mux.HandleFunc("/api/poetries", handler.HandleSearchPoetries(db.DB))
+
+	srv := &http.Server{
+		Addr:         "127.0.0.1:8080",
+		Handler:      mux,
+		ReadTimeout:  10 * time.Second,
+		WriteTimeout: 10 * time.Second,
+		IdleTimeout:  60 * time.Second,
+	}
+
+	// 启动 HTTP 服务
+	go func() {
+		log.Println("listening on 127.0.0.1:8080")
+		if err = srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatalf("HTTP 服务启动失败: %v", err)
+		}
+	}()
+
+	// 监听退出信号
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	<-quit
+
+	log.Println("收到退出信号，开始优雅关闭服务...")
+
+	// 给关闭操作设置超时
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	if err := srv.Shutdown(ctx); err != nil {
+		log.Printf("HTTP 服务关闭异常: %v", err)
+	} else {
+		log.Println("HTTP 服务已停止")
+	}
+
+	// 数据库关闭由 defer 执行
+	log.Println("程序退出")
 }

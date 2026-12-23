@@ -30,6 +30,10 @@ func New(path string) (*DB, error) {
 	return &DB{db}, nil
 }
 
+func (d *DB) Close() error {
+	return d.DB.Close()
+}
+
 // Exec 执行 INSERT / UPDATE / DELETE / CREATE 等语句
 func (d *DB) Exec(query string, args ...any) (sql.Result, error) {
 	return d.DB.Exec(query, args...)
