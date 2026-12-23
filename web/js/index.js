@@ -21,6 +21,7 @@ const jumpPageInputEl = document.getElementById("jumpPageInput");
 const jumpPageBtnEl = document.getElementById("jumpPageBtn");
 const selectAllPageEl = document.getElementById("selectAllPage");
 const selectedCountEl = document.getElementById("selectedCount");
+const genDocxBtnEl = document.getElementById("genDocxBtn");
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return "";
@@ -61,8 +62,7 @@ async function renderTable() {
       </div>
     </td>
   </tr>
-  `
-  
+  `;
 
   const rs = await req.request(`/api/poetries?${params.toString()}`);
 
@@ -114,6 +114,8 @@ async function renderTable() {
   nextPageEl.disabled = currentPage >= totalPages;
 
   jumpPageInputEl.max = totalPages;
+
+  updateSelectAllState();
 
   // 绑定单行选择事件（需要在渲染表格之后绑定）
   document.querySelectorAll(".row-checkbox").forEach((checkbox) => {
@@ -220,5 +222,10 @@ jumpPageInputEl.addEventListener("keydown", (e) => {
     jumpPageBtnEl.click();
   }
 });
+
+// 生成 DOCX
+genDocxBtnEl.addEventListener("click", () => {
+  console.log("生成 DOCX：", selectedIds);
+})
 
 renderTable();

@@ -90,7 +90,7 @@
       </form>
 
       <div
-        class="p-4 bg-gray-50/80 border border-gray-300 rounded-lg shadow-sm relative overflow-hidden"
+        class="p-4 bg-gray-50/80 border border-gray-300 rounded-lg shadow-sm relative"
       >
         <!-- 水墨淡晕装饰 -->
         <div
@@ -102,7 +102,7 @@
 
         <div class="relative">
           <!-- 表格标题 -->
-          <div class="flex items-center justify-between mb-4">
+          <div class="p-2 bg-gray-50/80 rounded-sm flex items-center justify-between mb-4 sticky top-0">
             <h2 class="text-xl text-gray-800 tracking-widest">
               诗词名录
             </h2>
@@ -110,7 +110,7 @@
               class="flex items-center gap-4 text-sm text-gray-500"
             >
               <span>已选 <span id="selectedCount">0</span> 项</span>
-              <button
+              <button id="genDocxBtn"
                 class="px-3 py-1.5 bg-gray-700 text-gray-50 rounded-sm hover:bg-gray-800 transition-colors"
               >
                 生成 DOCX
