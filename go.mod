@@ -2,7 +2,10 @@ module github.com/rainbrookx/rain-poetry
 
 go 1.27.1
 
-require modernc.org/sqlite v1.64.0
+require (
+	github.com/mmonterroca/docxgo/v2 v2.19.0
+	modernc.org/sqlite v1.64.0
+)
 
 require (
 	github.com/dustin/go-humanize v1.1.0 // indirect

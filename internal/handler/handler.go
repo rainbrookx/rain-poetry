@@ -8,6 +8,7 @@ import (
 
 	"github.com/rainbrookx/rain-poetry/internal/dto"
 	"github.com/rainbrookx/rain-poetry/internal/model"
+	"github.com/rainbrookx/rain-poetry/internal/util"
 )
 
 // HandleSearchPoetries GET /api/poetries?title=静夜思&author=李白&limit=20&offset=0
@@ -54,6 +55,23 @@ func HandleSearchPoetries(db *sql.DB) http.HandlerFunc {
 			"offset":     offset,
 			"totalCount": totalCount,
 		})
+	}
+}
+
+// HandleGenBySelected POST /api/gen-by-selected
+func HandleGenBySelected() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		margin := 2.0
+		columnCount := 2
+		err := util.GenPoetryDocx(&[]model.Poetry{}, margin, margin, margin, margin, columnCount, "test.docx", w)
+		log.Fatal(err)
+	}
+}
+
+// HandleGenQuick POST /api/gen-quick
+func HandleGenQuick() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+
 	}
 }
 

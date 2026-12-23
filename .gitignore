@@ -40,3 +40,5 @@ config.json
 web/lib/tailwind.css
 web/test.html
 # 开发阶段暂时不提交 - end
+*.dox
+*.docx
