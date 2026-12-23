@@ -1,27 +1,7 @@
 import req from "./common/req.js";
 
-// 模拟数据，实际项目替换为接口返回的数据
-let poetryList = [
-  {
-    poetryId: 1,
-    title: "静夜思",
-    content: "床前明月光，疑是地上霜。举头望明月，低头思故乡。",
-    dynasty: "唐",
-    author: "李白",
-    authorId: 1,
-    tags: "思乡,月夜",
-  },
-  {
-    poetryId: 2,
-    title: "春晓",
-    content: "春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。",
-    dynasty: "唐",
-    author: "孟浩然",
-    authorId: 2,
-    tags: "春日,写景",
-  },
-  // 继续补充数据，分页会自动生效
-];
+// 接口返回的数据
+let poetryList = [];
 
 const pageSize = 20;
 let currentPage = 1;
@@ -51,6 +31,7 @@ function escapeHtml(str) {
     .replaceAll("'", "&#039;");
 }
 
+// 渲染表格
 async function renderTable() {
   const rs = await req.request("/api/poetries");
   console.log(rs);
@@ -61,11 +42,7 @@ async function renderTable() {
   const totalCount = rs.totalCount || 0;
   const totalPages = Math.ceil(totalCount / limit);
 
-  // 总数、分页数据
-  totalCountBottomEl.textContent = totalCount;
-  currentPageEl.textContent = currentPage;
-  totalPagesEl.textContent = totalPages;
-
+  // 渲染：表格
   poetryTableBodyEl.innerHTML = poetryList
     .map(
       (item) => `
@@ -96,6 +73,71 @@ async function renderTable() {
     `,
     )
     .join("");
+
+  // 渲染：总数、分页数据
+  totalCountBottomEl.textContent = totalCount;
+  currentPageEl.textContent = currentPage;
+  totalPagesEl.textContent = totalPages;
+
+  prevPageEl.disabled = currentPage <= 1;
+  nextPageEl.disabled = currentPage >= totalPages;
+
+  jumpPageInputEl.max = totalPages;
+
+  // 绑定单行选择事件（需要在渲染表格之后绑定）
+  document.querySelectorAll(".row-checkbox").forEach((checkbox) => {
+    checkbox.addEventListener("change", (e) => {
+      const id = Number(e.target.dataset.id);
+
+      if (e.target.checked) {
+        selectedIds.add(id);
+      } else {
+        selectedIds.delete(id);
+      }
+
+      updateSelectAllState();
+      updateSelectedCount();
+    });
+  });
 }
+
+// 更新【全选复选框】的状态（选中 / 半选 / 未选）
+function updateSelectAllState() {
+  if (poetryList.length === 0) {
+    selectAllPageEl.checked = false;
+    selectAllPageEl.indeterminate = false;
+    return;
+  }
+
+  const selectedInPage = poetryList.filter((item) =>
+    selectedIds.has(item.poetryId),
+  ).length;
+
+  selectAllPageEl.checked = selectedInPage === poetryList.length;
+  selectAllPageEl.indeterminate =
+    selectedInPage > 0 && selectedInPage < poetryList.length;
+}
+
+// 更新选中的数量
+function updateSelectedCount() {
+  selectedCountEl.textContent = selectedIds.size;
+}
+
+// 全选 / 取消全选当前页
+selectAllPageEl.addEventListener("change", () => {
+  if (selectAllPageEl.checked) {
+    poetryList.forEach((item) => selectedIds.add(item.poetryId));
+  } else {
+    poetryList.forEach((item) => selectedIds.delete(item.poetryId));
+  }
+
+  // 同步当前页每一行的复选框
+  document.querySelectorAll(".row-checkbox").forEach((checkbox) => {
+    checkbox.checked = selectAllPageEl.checked;
+  });
+
+  updateSelectAllState();
+  updateSelectedCount();
+});
 
 renderTable();
