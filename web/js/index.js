@@ -1,7 +1,7 @@
 import req from "./common/req.js";
 
 // 模拟数据，实际项目替换为接口返回的数据
-const poetryList = [
+let poetryList = [
   {
     poetryId: 1,
     title: "静夜思",
@@ -54,6 +54,48 @@ function escapeHtml(str) {
 async function renderTable() {
   const rs = await req.request("/api/poetries");
   console.log(rs);
+
+  poetryList = rs.list || [];
+  const currentPage = (rs.offset || 0) + 1;
+  const limit = rs.limit || 20;
+  const totalCount = rs.totalCount || 0;
+  const totalPages = Math.ceil(totalCount / limit);
+
+  // 总数、分页数据
+  totalCountBottomEl.textContent = totalCount;
+  currentPageEl.textContent = currentPage;
+  totalPagesEl.textContent = totalPages;
+
+  poetryTableBodyEl.innerHTML = poetryList
+    .map(
+      (item) => `
+      <tr class="border-b border-gray-200 hover:bg-gray-100/70 transition-colors">
+        <td class="px-4 py-3">
+          <input
+            type="checkbox"
+            class="row-checkbox w-4 h-4 accent-gray-700 cursor-pointer"
+            data-id="${item.poetryId}"
+            ${selectedIds.has(item.poetryId) ? "checked" : ""}
+          />
+        </td>
+        <td class="px-4 py-3 text-gray-500">${escapeHtml(item.poetryId)}</td>
+        <td class="px-4 py-3 text-gray-800 font-medium">
+          <div class="line-clamp-3">${escapeHtml(item.title)}</div>
+        </td>
+        <td class="px-4 py-3 text-gray-600 max-w-md" title="${escapeHtml(item.content)}">
+          <div class="line-clamp-3">${escapeHtml(item.content)}</div>
+        </td>
+        <td class="px-4 py-3 text-gray-600">${escapeHtml(item.dynasty)}</td>
+        <td class="px-4 py-3 text-gray-700">
+          <div class="line-clamp-3">${escapeHtml(item.author)}</div>
+        </td>
+        <td class="px-4 py-3 text-gray-600" title="${escapeHtml(item.tags)}">
+          <div class="line-clamp-3">${escapeHtml(item.tags)}</div>
+        </td>
+      </tr>
+    `,
+    )
+    .join("");
 }
 
 renderTable();
