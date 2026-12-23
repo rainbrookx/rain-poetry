@@ -5,6 +5,7 @@ let poetryList = [];
 
 const pageSize = 20;
 let currentPage = 1;
+let totalPages = 1;
 
 // 使用 Set 保存已选 poetryId，翻页后选择状态不会丢失
 const selectedIds = new Set();
@@ -33,14 +34,28 @@ function escapeHtml(str) {
 
 // 渲染表格
 async function renderTable() {
-  const rs = await req.request("/api/poetries");
-  console.log(rs);
+  // 获取前端页面的查询参数
+  const formData = new FormData(searchFormEl);
+  const params = new URLSearchParams({
+    limit: pageSize,
+    offset: (currentPage - 1) * pageSize,
+  });
+
+  for (const [key, value] of formData.entries()) {
+    const v = String(value).trim();
+    if (v) {
+      params.set(key, v);
+    }
+  }
+
+  const rs = await req.request(`/api/poetries?${params.toString()}`);
 
   poetryList = rs.list || [];
-  const currentPage = (rs.offset || 0) + 1;
   const limit = rs.limit || 20;
+  const offset = rs.offset || 0;
+  currentPage = Math.floor(offset / limit) + 1;
   const totalCount = rs.totalCount || 0;
-  const totalPages = Math.ceil(totalCount / limit);
+  totalPages = Math.ceil(totalCount / limit);
 
   // 渲染：表格
   poetryTableBodyEl.innerHTML = poetryList
@@ -138,6 +153,56 @@ selectAllPageEl.addEventListener("change", () => {
 
   updateSelectAllState();
   updateSelectedCount();
+});
+
+// 搜索事件
+searchFormEl.addEventListener("submit", (e) => {
+  e.preventDefault();
+  currentPage = 1;
+  renderTable();
+});
+
+// 重置事件
+searchFormEl.addEventListener("reset", () => {
+  requestAnimationFrame(() => {
+    currentPage = 1;
+    renderTable();
+  });
+});
+
+// 上一页按钮
+prevPageEl.addEventListener("click", () => {
+  if (currentPage > 1) {
+    currentPage--;
+    renderTable();
+  }
+});
+
+// 下一页按钮
+nextPageEl.addEventListener("click", () => {
+  if (currentPage < totalPages) {
+    currentPage++;
+    renderTable();
+  }
+});
+
+// 指定跳转按钮
+jumpPageBtnEl.addEventListener("click", () => {
+  const target = parseInt(jumpPageInputEl.value, 10);
+
+  if (!Number.isNaN(target) && target >= 1 && target <= totalPages) {
+    currentPage = target;
+    renderTable();
+  } else {
+    alert(`请输入 1 到 ${totalPages} 之间的页码`);
+  }
+});
+
+// 指定跳转输入框
+jumpPageInputEl.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    jumpPageBtnEl.click();
+  }
 });
 
 renderTable();
