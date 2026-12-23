@@ -3,6 +3,7 @@ package util
 import (
 	"archive/zip"
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -12,6 +13,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"text/template"
 
 	docx "github.com/mmonterroca/docxgo/v2"
 	"github.com/mmonterroca/docxgo/v2/domain"
@@ -87,29 +89,18 @@ func GenPoetryDocx(poetryList *[]model.Poetry, docxConfig *DocxConfig, w http.Re
 
 	// 3. 设置页码
 	if docxConfig.EnablePageNumber == 1 {
-		if err = addFooterWithPageNumber(section); err != nil {
+		if err = addToDocxFooter(section); err != nil {
 			return err
 		}
 	}
 
 	// -------------------------------------
 
-	// 添加段落
-	para, err := doc.AddParagraph()
-	if err != nil {
-		return err
-	}
-
-	// 添加文本 run
-	run, err := para.AddRun()
-	if err != nil {
-		return err
-	}
-
-	text := "你好，\nhello world"
-
-	if err = run.SetText(text); err != nil {
-		return err
+	// 4. 添加诗词到 docx
+	if poetryList != nil && len(*poetryList) > 0 {
+		if err = addToDocxPoetryList(doc, poetryList); err != nil {
+			return err
+		}
 	}
 
 	// 在系统临时目录创建一个名为 "docx-<随机>.tmp" 的文件
@@ -217,8 +208,8 @@ func cmToTwipInt(cm float64) int {
 	return int(math.Round(cmToTwip(cm)))
 }
 
-// addFooterWithPageNumber 添加 footer 页码：格式："第 X 页 共 Y 页"
-func addFooterWithPageNumber(section domain.Section) error {
+// addToDocxFooter 添加 footer 页码：格式："第 X 页 共 Y 页"
+func addToDocxFooter(section domain.Section) error {
 	footer, err := section.Footer(domain.FooterDefault)
 	if err != nil {
 		return err
@@ -240,7 +231,7 @@ func addFooterWithPageNumber(section domain.Section) error {
 	r3, _ := para.AddRun()
 	_ = r3.AddText(" 页 共 ")
 
-	// 总页数：NUMPAGES
+	// 总页数：NUM PAGES
 	r4, _ := para.AddRun()
 	_ = r4.AddField(docx.NewPageCountField())
 
@@ -249,6 +240,58 @@ func addFooterWithPageNumber(section domain.Section) error {
 	_ = r5.AddText(" 页")
 
 	return nil
+}
+
+// addToDocxPoetryList 添加诗词到 docx
+func addToDocxPoetryList(doc domain.Document, poetryList *[]model.Poetry) error {
+	if poetryList == nil {
+		return errors.New("poetryList == nil")
+	}
+
+	cnt := 0
+	for _, poetry := range *poetryList {
+		cnt++
+		text, err := renderPoetryTemplate(poetry)
+		if err != nil {
+			return err
+		}
+		// 添加段落
+		para, _ := doc.AddParagraph()
+		// 添加文本 run
+		run, _ := para.AddRun()
+		_ = run.SetText(text)
+
+		// 添加空段落
+		_, _ = doc.AddParagraph()
+	}
+
+	if len(*poetryList) != cnt {
+		return errors.New("len(*poetryList) != cnt")
+	}
+
+	return nil
+}
+
+// renderPoetryTemplate 渲染模板
+func renderPoetryTemplate(poetry model.Poetry) (string, error) {
+	var err error
+	// 定义模板
+	tpl := `{{.Content}}\n——{{.Dynasty}}·{{.Author}}《{{.Title}}》（ID：{{.PoetryID}}）`
+
+	// 解析模板
+	t, err := template.New("template-poetry").Parse(tpl)
+	if err != nil {
+		return "", err
+	}
+
+	var buf bytes.Buffer
+	// 执行输出
+	err = t.Execute(&buf, poetry)
+	if err != nil {
+		return "", err
+	}
+
+	return buf.String(), nil
 }
 
 // enableColumnSeparators 从 r 读取源 docx，处理后写入HTTP响应

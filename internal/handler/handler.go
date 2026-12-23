@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strings"
 
 	"github.com/rainbrookx/rain-poetry/internal/dto"
 	"github.com/rainbrookx/rain-poetry/internal/model"
@@ -42,7 +43,7 @@ func HandleSearchPoetries(db *sql.DB) http.HandlerFunc {
 			limit = 100
 		}
 
-		poetries, totalCount, err := queryPoetries(db, qTitle, qAuthor, limit, offset)
+		poetries, totalCount, err := queryPoetriesSearch(db, qTitle, qAuthor, limit, offset)
 		if err != nil {
 			log.Printf("query poetries error: %v", err)
 			dto.Fail(w, "query failed")
@@ -59,10 +60,12 @@ func HandleSearchPoetries(db *sql.DB) http.HandlerFunc {
 }
 
 // HandleGenBySelected POST /api/gen-by-selected
-func HandleGenBySelected() http.HandlerFunc {
+func HandleGenBySelected(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		margin := 2.0
+		var err error
+		poetries, err := queryPoetriesByIDs(db, []int64{5, 2, 3, 4, 1})
 
+		margin := 2.0
 		docxConfig := util.DocxConfig{
 			MarginTop:        margin,
 			MarginBottom:     margin,
@@ -72,7 +75,7 @@ func HandleGenBySelected() http.HandlerFunc {
 			EnablePageNumber: 1,
 		}
 
-		err := util.GenPoetryDocx(&[]model.Poetry{}, &docxConfig, w)
+		err = util.GenPoetryDocx(&poetries, &docxConfig, w)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -104,10 +107,10 @@ func parseNonNegativeInt(s string) (int, error) {
 	return n, nil
 }
 
+// queryPoetriesSearch 按标题、作者条件分页查询诗词列表，并返回符合条件的总数
 // qTitle / qAuthor 为空时表示该条件不参与过滤
 // 返回值：当前页数据、过滤后总数、错误
-// queryPoetries 按标题、作者条件分页查询诗词列表，并返回符合条件的总数
-func queryPoetries(db *sql.DB, qTitle, qAuthor string, limit, offset int) ([]model.Poetry, int64, error) {
+func queryPoetriesSearch(db *sql.DB, qTitle, qAuthor string, limit, offset int) ([]model.Poetry, int64, error) {
 	// 动态拼接 WHERE 条件，参数全部走占位符，防注入
 	where := "WHERE 1=1"
 	args := make([]any, 0, 4)
@@ -151,6 +154,44 @@ func queryPoetries(db *sql.DB, qTitle, qAuthor string, limit, offset int) ([]mod
 	}(rows)
 
 	poetries := make([]model.Poetry, 0)
+	poetries, err = rowsScanToPoetries(rows)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return poetries, total, nil
+}
+
+// queryPoetriesByIDs 通过查询 ID 列表查询
+func queryPoetriesByIDs(db *sql.DB, ids []int64) ([]model.Poetry, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	// 生成占位符：?, ?, ?
+	placeholders := make([]string, len(ids))
+	args := make([]any, len(ids))
+	for i, id := range ids {
+		placeholders[i] = "?"
+		args[i] = id
+	}
+
+	query := `SELECT poetry_id, title, content, dynasty, author, author_id, tags
+	          FROM poetries
+	          WHERE poetry_id IN (` + strings.Join(placeholders, ",") + `)`
+
+	rows, err := db.Query(query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer func(rows *sql.Rows) {
+		_ = rows.Close()
+	}(rows)
+
+	return rowsScanToPoetries(rows)
+}
+
+func rowsScanToPoetries(rows *sql.Rows) ([]model.Poetry, error) {
+	poetries := make([]model.Poetry, 0)
 	for rows.Next() {
 		var p model.Poetry
 		if err := rows.Scan(
@@ -162,12 +203,14 @@ func queryPoetries(db *sql.DB, qTitle, qAuthor string, limit, offset int) ([]mod
 			&p.AuthorID,
 			&p.Tags,
 		); err != nil {
-			return nil, 0, err
+			return nil, err
 		}
 		poetries = append(poetries, p)
 	}
+
 	if err := rows.Err(); err != nil {
-		return nil, 0, err
+		return nil, err
 	}
-	return poetries, total, nil
+
+	return poetries, nil
 }
