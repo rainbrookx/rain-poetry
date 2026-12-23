@@ -45,9 +45,11 @@ func main() {
 
 	mux.HandleFunc("/api/poetries", handler.HandleSearchPoetries(db.DB))
 
+	muxCORS := corsMiddleware(mux)
+
 	srv := &http.Server{
 		Addr:         "127.0.0.1:8080",
-		Handler:      mux,
+		Handler:      muxCORS,
 		ReadTimeout:  10 * time.Second,
 		WriteTimeout: 10 * time.Second,
 		IdleTimeout:  60 * time.Second,
@@ -80,4 +82,26 @@ func main() {
 
 	// 数据库关闭由 defer 执行
 	log.Println("程序退出")
+}
+
+// corsMiddleware CORS 中间件
+func corsMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// 允许所有来源（生产环境建议改为具体域名）
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		// 允许的方法
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+		// 允许的请求头
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With")
+		// 预检请求缓存时间
+		w.Header().Set("Access-Control-Max-Age", "86400")
+
+		// 处理预检请求 (OPTIONS)
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+
+		next.ServeHTTP(w, r)
+	})
 }
