@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh">
+<html lang="zh" class="overflow-y-scroll">
   <head>
     <meta charset="UTF-8" />
     <title>诗词名录</title>
@@ -43,7 +43,7 @@
           <div class="flex flex-col gap-2">
             <label
               for="title"
-              class="text-gray-700 text-sm tracking-widest font-serif"
+              class="text-gray-700 text-sm tracking-widest"
             >
               标题
             </label>
@@ -59,7 +59,7 @@
           <div class="flex flex-col gap-2">
             <label
               for="author"
-              class="text-gray-700 text-sm tracking-widest font-serif"
+              class="text-gray-700 text-sm tracking-widest"
             >
               作者
             </label>
@@ -75,13 +75,13 @@
           <div class="flex gap-3 ml-auto">
             <button
               type="submit"
-              class="px-5 py-2 bg-gray-700 text-gray-50 font-serif tracking-widest rounded-sm hover:bg-gray-800 active:scale-95 transition-all duration-200 shadow-md"
+              class="px-5 py-2 bg-gray-700 text-gray-50 tracking-widest rounded-sm hover:bg-gray-800 active:scale-95 transition-all duration-200 shadow-md"
             >
               搜 索
             </button>
             <button
               type="reset"
-              class="px-5 py-2 bg-transparent text-gray-600 border border-gray-400 font-serif tracking-widest rounded-sm hover:bg-gray-200 active:scale-95 transition-all duration-200"
+              class="px-5 py-2 bg-transparent text-gray-600 border border-gray-400 tracking-widest rounded-sm hover:bg-gray-200 active:scale-95 transition-all duration-200"
             >
               重 置
             </button>
@@ -103,11 +103,11 @@
         <div class="relative">
           <!-- 表格标题 -->
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-serif text-gray-800 tracking-widest">
+            <h2 class="text-xl text-gray-800 tracking-widest">
               诗词名录
             </h2>
             <div
-              class="flex items-center gap-4 text-sm text-gray-500 font-serif"
+              class="flex items-center gap-4 text-sm text-gray-500"
             >
               <span>已选 <span id="selectedCount">0</span> 项</span>
               <button
@@ -123,7 +123,7 @@
             class="overflow-x-auto border border-gray-300 rounded-sm bg-white/60"
           >
             <table
-              class="w-full table-fixed text-left font-serif text-gray-700 min-w-0"
+              class="w-full table-fixed text-left text-gray-700 min-w-0"
             >
               <colgroup>
                 <col class="w-12" />
@@ -163,12 +163,12 @@
           <!-- 分页区域 -->
           <div class="mt-5 flex flex-wrap items-center justify-between gap-4">
             <!-- 左侧：总条数 -->
-            <div class="text-sm text-gray-600 font-serif">
+            <div class="text-sm text-gray-600">
               共 <span id="totalCountBottom">0</span> 条记录
             </div>
 
             <!-- 右侧：分页控件 -->
-            <div class="flex flex-wrap items-center gap-2 text-sm font-serif">
+            <div class="flex flex-wrap items-center gap-2 text-sm">
               <button
                 id="prevPage"
                 class="px-3 py-1.5 border border-gray-400 text-gray-600 rounded-sm hover:bg-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"

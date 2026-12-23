@@ -48,6 +48,22 @@ async function renderTable() {
     }
   }
 
+  poetryTableBodyEl.innerHTML = `
+  <tr>
+    <td colspan="7" class="py-8 text-center">
+      <div class="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600">
+        <span>加载中</span>
+        <span class="flex gap-0.5">
+          <span class="w-1 h-1 rounded-full bg-indigo-500 animate-bounce [animation-delay:-0.3s]"></span>
+          <span class="w-1 h-1 rounded-full bg-indigo-500 animate-bounce [animation-delay:-0.15s]"></span>
+          <span class="w-1 h-1 rounded-full bg-indigo-500 animate-bounce"></span>
+        </span>
+      </div>
+    </td>
+  </tr>
+  `
+  
+
   const rs = await req.request(`/api/poetries?${params.toString()}`);
 
   poetryList = rs.list || [];
