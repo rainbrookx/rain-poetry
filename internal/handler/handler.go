@@ -86,7 +86,6 @@ func HandleGenBySelected(db *sql.DB) http.HandlerFunc {
 			MarginRight:      dtoReq.MR,
 			ColumnCount:      dtoReq.Col,
 			DocxFilename:     dtoReq.Filename,
-			FontSize:         dtoReq.PT * 2,
 			EnablePageNumber: dtoReq.EnablePage,
 		}
 
@@ -174,7 +173,7 @@ func queryPoetryByIDList(db *sql.DB, ids []int64) ([]model.Poetry, error) {
 
 	query := `SELECT poetry_id, title, content, dynasty, author, tags
 	          FROM tb_poetry
-	          WHERE poetry_id IN (` + strings.Join(placeholders, ",") + `)`
+	          WHERE poetry_id IN (` + strings.Join(placeholders, ",") + `) ORDER BY poetry_id`
 
 	rows, err := db.Query(query, args...)
 	if err != nil {

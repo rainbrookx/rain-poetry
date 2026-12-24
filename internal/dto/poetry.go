@@ -19,9 +19,6 @@ type DocxConfigDto struct {
 	// 生成的 DOCX 文件名
 	Filename string `json:"filename"`
 
-	// 默认字号，单位：pt。注意：docx 库的单位是 half-points，1 pt = 2 half-points
-	PT int `json:"pt"`
-
 	// 是否添加页码（1 = 添加，非1 = 不添加）默认零值时不添加页码
 	EnablePage int `json:"enablePage"`
 }

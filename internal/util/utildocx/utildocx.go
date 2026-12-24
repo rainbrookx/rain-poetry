@@ -9,6 +9,7 @@ import (
 	"log"
 	"math"
 	"net/http"
+	"net/url"
 	"os"
 	"regexp"
 	"strconv"
@@ -43,12 +44,6 @@ type DocxConfig struct {
 
 	// 生成的 DOCX 文件名
 	DocxFilename string
-
-	// 文档默认字体
-	Font domain.Font
-
-	// 默认字号，单位：half-points
-	FontSize int
 
 	// 是否添加页码（1 = 添加，非1 = 不添加）默认零值时不添加页码
 	EnablePageNumber int
@@ -98,7 +93,7 @@ func GenPoetryDocx(poetryList *[]model.Poetry, docxConfig *DocxConfig, w http.Re
 
 	// 4. 添加诗词到 docx
 	if poetryList != nil && len(*poetryList) > 0 {
-		if err = addToDocxPoetryList(doc, poetryList); err != nil {
+		if err = addToDocxPoetryList(doc, poetryList, docxConfig); err != nil {
 			return err
 		}
 	}
@@ -148,7 +143,7 @@ func mergeDocxConfig(cfg *DocxConfig) {
 	def := defaultDocxConfig()
 
 	marginMin := 1.0
-	marginMax := 10.0
+	marginMax := 5.0
 
 	if cfg.MarginTop < marginMin || cfg.MarginTop > marginMax {
 		cfg.MarginTop = def.MarginTop
@@ -174,10 +169,6 @@ func mergeDocxConfig(cfg *DocxConfig) {
 		cfg.DocxFilename = def.DocxFilename
 	}
 
-	if cfg.Font.Name == "" {
-		cfg.Font = def.Font
-	}
-
 	if cfg.EnablePageNumber != 1 {
 		cfg.EnablePageNumber = def.EnablePageNumber
 	}
@@ -192,9 +183,7 @@ func defaultDocxConfig() DocxConfig {
 		MarginRight:      1.0,
 		ColumnCount:      2,
 		DocxFilename:     "rain-poetry.docx",
-		Font:             domain.Font{},
-		FontSize:         20,
-		EnablePageNumber: 1,
+		EnablePageNumber: 0,
 	}
 }
 
@@ -243,7 +232,7 @@ func addToDocxFooter(section domain.Section) error {
 }
 
 // addToDocxPoetryList 添加诗词到 docx
-func addToDocxPoetryList(doc domain.Document, poetryList *[]model.Poetry) error {
+func addToDocxPoetryList(doc domain.Document, poetryList *[]model.Poetry, docxConfig *DocxConfig) error {
 	if poetryList == nil {
 		return errors.New("poetryList == nil")
 	}
@@ -256,13 +245,14 @@ func addToDocxPoetryList(doc domain.Document, poetryList *[]model.Poetry) error 
 			return err
 		}
 		// 添加段落
-		para, _ := doc.AddParagraph()
-		// 添加文本 run
-		run, _ := para.AddRun()
-		_ = run.SetText(text)
+		para1, _ := doc.AddParagraph()
+		run1, _ := para1.AddRun()
+		_ = run1.SetText(text)
 
 		// 添加空段落
-		_, _ = doc.AddParagraph()
+		para2, _ := doc.AddParagraph()
+		run2, _ := para2.AddRun()
+		_ = run2.SetText("")
 	}
 
 	if len(*poetryList) != cnt {
@@ -326,7 +316,7 @@ func enableColumnSeparators(r io.ReaderAt, size int64, filename string, w http.R
 	w.Header().Set("Content-Type",
 		"application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 	w.Header().Set("Content-Disposition",
-		fmt.Sprintf(`attachment; filename="%s"`, filename))
+		fmt.Sprintf(`attachment; filename="%s"`, url.PathEscape(filename)))
 	w.Header().Set("Content-Length", strconv.Itoa(buf.Len()))
 
 	// 6. 写出（首次 Write 会提交 200 状态码）

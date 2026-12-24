@@ -49,9 +49,6 @@ func ParseGenBySelected(r *http.Request) (dto.GenBySelectedDto, error) {
 		return req, err
 	}
 	req.Filename = q.Get("filename")
-	if req.PT, err = parseInt(q, "pt"); err != nil {
-		return req, err
-	}
 	if req.EnablePage, err = parseInt(q, "enablePage"); err != nil {
 		return req, err
 	}

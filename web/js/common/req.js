@@ -40,20 +40,20 @@ async function request(url, options = {}) {
 
 async function downloadFile(url) {
   const response = await fetch(BASE_URL + url, {
-    method: 'GET'
+    method: "GET",
   });
 
   if (!response.ok) {
     throw new Error(`下载失败：${response.status}`);
   }
 
-  const disposition = response.headers.get('Content-Disposition');
-  let fileName = 'download';
+  const disposition = response.headers.get("Content-Disposition");
+  let fileName = "download";
 
   if (disposition) {
-    const match = disposition.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)/i);
-    if (match) {
-      fileName = decodeURIComponent(match[1]);
+    let f = parseFileName(disposition);
+    if (f !== null && f !== "") {
+      fileName = f;
     }
   }
 
@@ -61,7 +61,7 @@ async function downloadFile(url) {
   const objectUrl = URL.createObjectURL(blob);
 
   try {
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = objectUrl;
     a.download = fileName;
     document.body.appendChild(a);
@@ -72,9 +72,38 @@ async function downloadFile(url) {
   }
 }
 
+function parseFileName(disposition) {
+  if (!disposition) return null;
+
+  // 1) 优先 filename*（RFC 5987/6266）
+  let m = disposition.match(/filename\*\s*=\s*([^;]+)/i);
+  if (m) {
+    let v = m[1].trim().replace(/^["']|["']$/g, "");
+    const parts = v.split("'");
+    // charset'lang'value → 取最后一段（value 里也可能含 '）
+    const encoded = parts.length >= 3 ? parts.slice(2).join("'") : v;
+    try {
+      return decodeURIComponent(encoded);
+    } catch (_) {
+      /* 落到 filename= */
+    }
+  }
+
+  // 2) 再 filename=（带引号时引号内允许 ' 和 ;）
+  m = disposition.match(/filename\s*=\s*(?:"([^"]*)"|([^;]+))/i);
+  if (m) {
+    const v = (m[1] ?? m[2]).trim();
+    try {
+      return decodeURIComponent(v); // 兼容少数服务端对 filename= 也做 percent-encoding
+    } catch (_) {
+      return v;
+    }
+  }
+  return null;
+}
 
 export default {
-    BASE_URL,
-    request,
-    downloadFile,
-}
+  BASE_URL,
+  request,
+  downloadFile,
+};
