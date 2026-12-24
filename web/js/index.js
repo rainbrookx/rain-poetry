@@ -34,7 +34,9 @@ function escapeHtml(str) {
 }
 
 // 渲染表格
+let renderToken = 0; // 加请求令牌防竞态
 async function renderTable() {
+  const token = ++renderToken;
   // 获取前端页面的查询参数
   const formData = new FormData(searchFormEl);
   const params = new URLSearchParams({
@@ -66,10 +68,14 @@ async function renderTable() {
 
   const rs = await req.request(`/api/poetry?${params.toString()}`);
 
+  if (token !== renderToken) {
+    return; // 旧请求直接丢弃
+  }
+
   poetryList = rs.list || [];
   const limit = rs.limit || 20;
   const offset = rs.offset || 0;
-  // currentPage = Math.floor(offset / limit) + 1;
+  currentPage = Math.floor(offset / limit) + 1;
   const totalCount = rs.totalCount || 0;
   totalPages = Math.ceil(totalCount / limit);
 
@@ -192,15 +198,14 @@ searchFormEl.addEventListener("submit", (e) => {
   e.preventDefault();
   currentPage = 1;
 
-  // 从表单中收集数据
-  const formData = new FormData(searchFormEl);
-  const params = new URLSearchParams(formData);
+  const params = new URLSearchParams();
+  for (const [key, value] of new FormData(searchFormEl).entries()) {
+    const v = String(value).trim();
+    if (v) params.set(key, v);
+  }
 
-  // 拼接当前路径和 query
   const url = new URL(window.location.href);
   url.search = params.toString();
-
-  // 更新地址栏，不刷新页面
   window.history.pushState({}, "", url.toString());
 
   renderTable();
@@ -244,6 +249,7 @@ jumpPageBtnEl.addEventListener("click", () => {
 
   if (!Number.isNaN(target) && target >= 1 && target <= totalPages) {
     currentPage = target;
+    syncPageToUrl();
     renderTable();
   } else {
     // TODO 需要替换掉 alert
@@ -263,26 +269,18 @@ genDocxBtnEl.addEventListener("click", () => {
   console.log("生成 DOCX：", selectedIds);
 });
 
-renderTable();
-
 function loadSearchForm() {
-  // 解析 URL 查询参数
   const params = new URLSearchParams(window.location.search);
 
-  const title = params.get("title");
-  if (title !== null && searchFormEl.title) {
-    searchFormEl.title.value = title;
+  // 通用恢复所有 query 到同名表单控件，避开 form.title/action/method 等属性冲突
+  for (const [key, value] of params.entries()) {
+    if (key === "currentPage") continue;
+    const field = searchFormEl.elements.namedItem(key);
+    if (field) field.value = value;
   }
 
-  const author = params.get("author");
-  if (author !== null && searchFormEl.author) {
-    searchFormEl.author.value = author;
-  }
-
-  const currentPageFromUrl = params.get("currentPage");
-  if (currentPageFromUrl !== null) {
-    currentPage = currentPageFromUrl;
-  }
+  const cp = parseInt(params.get("currentPage"), 10);
+  if (!Number.isNaN(cp) && cp >= 1) currentPage = cp;
 
   renderTable();
 }
