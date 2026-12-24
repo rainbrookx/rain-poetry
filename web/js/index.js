@@ -64,7 +64,7 @@ async function renderTable() {
   </tr>
   `;
 
-  const rs = await req.request(`/api/poetries?${params.toString()}`);
+  const rs = await req.request(`/api/poetry?${params.toString()}`);
 
   poetryList = rs.list || [];
   const limit = rs.limit || 20;
@@ -231,6 +231,7 @@ jumpPageBtnEl.addEventListener("click", () => {
     currentPage = target;
     renderTable();
   } else {
+    // TODO 需要替换掉 alert
     alert(`请输入 1 到 ${totalPages} 之间的页码`);
   }
 });
