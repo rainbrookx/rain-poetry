@@ -247,12 +247,21 @@ func addToDocxPoetryList(doc domain.Document, poetryList *[]model.Poetry, docxCo
 		// 添加段落
 		para1, _ := doc.AddParagraph()
 		run1, _ := para1.AddRun()
+
+		myFont := domain.Font{
+			Name:     "新宋体",
+			EastAsia: "新宋体",
+			CS:       "新宋体",
+		}
+
+		_ = run1.SetFont(myFont)
 		_ = run1.SetText(text)
 
 		// 添加空段落
 		para2, _ := doc.AddParagraph()
 		run2, _ := para2.AddRun()
-		_ = run2.SetText("")
+		_ = run2.SetFont(myFont)
+		_ = run2.SetText("　")
 	}
 
 	if len(*poetryList) != cnt {
