@@ -27,3 +27,9 @@ type GenBySelectedDto struct {
 	DocxConfigDto
 	IDList []int64 `json:"idList"`
 }
+
+type GenQuickDto struct {
+	DocxConfigDto
+	MinID int64 `json:"minID"`
+	Limit int64 `json:"limit"`
+}

@@ -59,12 +59,12 @@ func HandleSearchPoetry(db *sql.DB) http.HandlerFunc {
 	}
 }
 
-// HandleGenBySelected POST /api/gen-by-selected
+// HandleGenBySelected /api/gen-by-selected
 func HandleGenBySelected(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var err error
 
-		dtoReq, err := utilreq.ParseGenBySelected(r)
+		dtoReq, docxConfig, err := utilreq.ParseGenBySelected(r)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
@@ -79,16 +79,6 @@ func HandleGenBySelected(db *sql.DB) http.HandlerFunc {
 			}
 		}
 
-		docxConfig := utildocx.DocxConfig{
-			MarginTop:        dtoReq.MT,
-			MarginBottom:     dtoReq.MB,
-			MarginLeft:       dtoReq.ML,
-			MarginRight:      dtoReq.MR,
-			ColumnCount:      dtoReq.Col,
-			DocxFilename:     dtoReq.Filename,
-			EnablePageNumber: dtoReq.EnablePage,
-		}
-
 		err = utildocx.GenPoetryDocx(&poetryList, &docxConfig, w)
 		if err != nil {
 			log.Fatal(err)
@@ -96,10 +86,28 @@ func HandleGenBySelected(db *sql.DB) http.HandlerFunc {
 	}
 }
 
-// HandleGenQuick POST /api/gen-quick
-func HandleGenQuick() http.HandlerFunc {
+// HandleGenQuick /api/gen-quick
+func HandleGenQuick(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		var err error
 
+		dtoReq, docxConfig, err := utilreq.ParseGenQuick(r)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+
+		var poetryList []model.Poetry
+		poetryList, err = queryPoetryByMinID(db, dtoReq.MinID, dtoReq.Limit)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+
+		err = utildocx.GenPoetryDocx(&poetryList, &docxConfig, w)
+		if err != nil {
+			log.Fatal(err)
+		}
 	}
 }
 
@@ -176,6 +184,22 @@ func queryPoetryByIDList(db *sql.DB, ids []int64) ([]model.Poetry, error) {
 	          WHERE poetry_id IN (` + strings.Join(placeholders, ",") + `) ORDER BY poetry_id`
 
 	rows, err := db.Query(query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer func(rows *sql.Rows) {
+		_ = rows.Close()
+	}(rows)
+
+	return rowsScanToPoetryList(rows)
+}
+
+func queryPoetryByMinID(db *sql.DB, minID, Limit int64) ([]model.Poetry, error) {
+	query := `SELECT poetry_id, title, content, dynasty, author, tags
+	          FROM tb_poetry
+	          WHERE poetry_id > ? ORDER BY poetry_id LIMIT ?`
+
+	rows, err := db.Query(query, minID, Limit)
 	if err != nil {
 		return nil, err
 	}

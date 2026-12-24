@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/rainbrookx/rain-poetry/internal/dto"
+	"github.com/rainbrookx/rain-poetry/internal/util/utildocx"
 )
 
 func ParsePositiveInt(s string) (int, error) {
@@ -28,34 +29,71 @@ func ParseNonNegativeInt(s string) (int, error) {
 	return n, nil
 }
 
-func ParseGenBySelected(r *http.Request) (dto.GenBySelectedDto, error) {
+func ParseGenBySelected(r *http.Request) (dto.GenBySelectedDto, utildocx.DocxConfig, error) {
 	q := r.URL.Query()
 	var req dto.GenBySelectedDto
-
+	var cfg utildocx.DocxConfig
 	var err error
-	if req.MT, err = parseFloat(q, "mt"); err != nil {
-		return req, err
+
+	cfg, err = parseDocxConfig(q)
+	if err != nil {
+		return req, cfg, err
 	}
-	if req.MB, err = parseFloat(q, "mb"); err != nil {
-		return req, err
-	}
-	if req.ML, err = parseFloat(q, "ml"); err != nil {
-		return req, err
-	}
-	if req.MR, err = parseFloat(q, "mr"); err != nil {
-		return req, err
-	}
-	if req.Col, err = parseInt(q, "col"); err != nil {
-		return req, err
-	}
-	req.Filename = q.Get("filename")
-	if req.EnablePage, err = parseInt(q, "enablePage"); err != nil {
-		return req, err
-	}
+
 	if req.IDList, err = parseInt64Slice(q, "idList"); err != nil {
-		return req, err
+		return req, cfg, err
 	}
-	return req, nil
+
+	return req, cfg, nil
+}
+
+func ParseGenQuick(r *http.Request) (dto.GenQuickDto, utildocx.DocxConfig, error) {
+	q := r.URL.Query()
+	var req dto.GenQuickDto
+	var cfg utildocx.DocxConfig
+	var err error
+
+	cfg, err = parseDocxConfig(q)
+	if err != nil {
+		return req, cfg, err
+	}
+
+	if req.MinID, err = parseInt64(q, "minID"); err != nil {
+		return req, cfg, err
+	}
+
+	if req.Limit, err = parseInt64(q, "limit"); err != nil {
+		return req, cfg, err
+	}
+
+	return req, cfg, nil
+}
+
+func parseDocxConfig(q url.Values) (utildocx.DocxConfig, error) {
+	var err error
+
+	var cfg utildocx.DocxConfig
+	if cfg.MarginTop, err = parseFloat(q, "mt"); err != nil {
+		return cfg, err
+	}
+	if cfg.MarginBottom, err = parseFloat(q, "mb"); err != nil {
+		return cfg, err
+	}
+	if cfg.MarginLeft, err = parseFloat(q, "ml"); err != nil {
+		return cfg, err
+	}
+	if cfg.MarginRight, err = parseFloat(q, "mr"); err != nil {
+		return cfg, err
+	}
+	if cfg.ColumnCount, err = parseInt(q, "col"); err != nil {
+		return cfg, err
+	}
+	cfg.DocxFilename = q.Get("filename")
+	if cfg.EnablePageNumber, err = parseInt(q, "enablePage"); err != nil {
+		return cfg, err
+	}
+
+	return cfg, nil
 }
 
 func parseFloat(q url.Values, key string) (float64, error) {
@@ -76,6 +114,18 @@ func parseInt(q url.Values, key string) (int, error) {
 		return 0, nil
 	}
 	v, err := strconv.Atoi(s)
+	if err != nil {
+		return 0, fmt.Errorf("invalid %s: %w", key, err)
+	}
+	return v, nil
+}
+
+func parseInt64(q url.Values, key string) (int64, error) {
+	s := q.Get(key)
+	if s == "" {
+		return 0, nil
+	}
+	v, err := strconv.ParseInt(s, 10, 64)
 	if err != nil {
 		return 0, fmt.Errorf("invalid %s: %w", key, err)
 	}

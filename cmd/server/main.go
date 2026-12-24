@@ -52,7 +52,7 @@ func main() {
 
 	mux.HandleFunc("/api/poetry", handler.HandleSearchPoetry(db.DB))
 	mux.HandleFunc("/api/gen-by-selected", handler.HandleGenBySelected(db.DB))
-	mux.HandleFunc("/api/gen-quick", handler.HandleGenQuick())
+	mux.HandleFunc("/api/gen-quick", handler.HandleGenQuick(db.DB))
 
 	muxCORS := corsMiddleware(mux)
 
