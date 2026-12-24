@@ -69,7 +69,7 @@ async function renderTable() {
   poetryList = rs.list || [];
   const limit = rs.limit || 20;
   const offset = rs.offset || 0;
-  currentPage = Math.floor(offset / limit) + 1;
+  // currentPage = Math.floor(offset / limit) + 1;
   const totalCount = rs.totalCount || 0;
   totalPages = Math.ceil(totalCount / limit);
 
@@ -94,7 +94,7 @@ async function renderTable() {
           />
         </td>
         <td class="px-4 py-3 text-gray-500">${escapeHtml(item.poetryId)}</td>
-        <td class="px-4 py-3 text-gray-800 font-medium">
+        <td class="px-4 py-3 text-gray-800 font-medium" title="${escapeHtml(item.title)}">
           <div class="line-clamp-3">${escapeHtml(item.title)}</div>
         </td>
         <td class="px-4 py-3 text-gray-600 max-w-md" title="${escapeHtml(item.content)}">
@@ -163,6 +163,13 @@ function updateSelectedCount() {
   selectedCountEl.textContent = selectedIds.size;
 }
 
+// 通用：同步 currentPage 到地址栏，保留其他 query 参数
+function syncPageToUrl() {
+  const url = new URL(window.location.href);
+  url.searchParams.set("currentPage", currentPage);
+  history.replaceState(null, "", url.toString());
+}
+
 // 全选 / 取消全选当前页
 selectAllPageEl.addEventListener("change", () => {
   if (selectAllPageEl.checked) {
@@ -203,6 +210,12 @@ searchFormEl.addEventListener("submit", (e) => {
 searchFormEl.addEventListener("reset", () => {
   requestAnimationFrame(() => {
     currentPage = 1;
+
+    // 清除地址栏的 query 参数
+    const url = new URL(window.location.href);
+    url.search = "";
+    history.replaceState(null, "", url.toString());
+
     renderTable();
   });
 });
@@ -212,6 +225,7 @@ prevPageEl.addEventListener("click", () => {
   if (currentPage > 1) {
     currentPage--;
     renderTable();
+    syncPageToUrl();
   }
 });
 
@@ -220,6 +234,7 @@ nextPageEl.addEventListener("click", () => {
   if (currentPage < totalPages) {
     currentPage++;
     renderTable();
+    syncPageToUrl();
   }
 });
 
@@ -263,6 +278,13 @@ function loadSearchForm() {
   if (author !== null && searchFormEl.author) {
     searchFormEl.author.value = author;
   }
+
+  const currentPageFromUrl = params.get("currentPage");
+  if (currentPageFromUrl !== null) {
+    currentPage = currentPageFromUrl;
+  }
+
+  renderTable();
 }
 
 loadSearchForm();
