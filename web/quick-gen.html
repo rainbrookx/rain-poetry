@@ -21,6 +21,152 @@
 
     <!-- 装饰分割线 -->
     <hr class="border-0 h-0.5 bg-gray-300" />
-    <h1>快速生成</h1>
+
+    <!-- 主体 -->
+    <div class="mx-auto w-full max-w-6xl p-4">
+      <form
+        id="searchForm"
+        class="mb-3 p-4 bg-gray-50/80 border border-gray-300 rounded-lg shadow-sm backdrop-blur-sm relative overflow-hidden"
+      >
+        <!-- 水墨淡晕装饰，纯 Tailwind 实现 -->
+        <div
+          class="pointer-events-none absolute -top-10 -left-10 w-40 h-40 rounded-full bg-gray-400/10 blur-2xl"
+        ></div>
+        <div
+          class="pointer-events-none absolute -bottom-12 -right-8 w-48 h-48 rounded-full bg-gray-500/10 blur-3xl"
+        ></div>
+
+        <div class="relative flex flex-wrap items-end gap-5">
+          <!-- 起始ID -->
+          <div class="flex flex-col gap-2">
+            <label for="minID" class="text-gray-700 text-sm tracking-widest">
+              起始ID
+            </label>
+            <input
+              type="number"
+              id="minID"
+              name="minID"
+              step="1"
+              min="0"
+              placeholder="请输入起始ID"
+              class="w-40 px-3 py-2 bg-white/70 border-b-2 border-gray-400 text-gray-800 placeholder-gray-400 outline-none transition-all duration-300 focus:border-gray-700 focus:bg-white/90 rounded-t-sm"
+            />
+          </div>
+
+          <!-- 生成数量 -->
+          <div class="flex flex-col gap-2">
+            <label for="limit" class="text-gray-700 text-sm tracking-widest">
+              生成数量
+            </label>
+            <input
+              type="number"
+              id="limit"
+              name="limit"
+              step="1"
+              min="1"
+              value="20"
+              placeholder="请输入生成数量"
+              class="w-40 px-3 py-2 bg-white/70 border-b-2 border-gray-400 text-gray-800 placeholder-gray-400 outline-none transition-all duration-300 focus:border-gray-700 focus:bg-white/90 rounded-t-sm"
+            />
+          </div>
+
+          <!-- 页边距 -->
+          <div class="flex flex-col gap-2">
+            <label for="margin" class="text-gray-700 text-sm tracking-widest">
+              页边距
+            </label>
+            <input
+              type="number"
+              id="margin"
+              name="margin"
+              value="1"
+              step="0.1"
+              placeholder="请输入页边距"
+              class="w-40 px-3 py-2 bg-white/70 border-b-2 border-gray-400 text-gray-800 placeholder-gray-400 outline-none transition-all duration-300 focus:border-gray-700 focus:bg-white/90 rounded-t-sm"
+            />
+          </div>
+
+          <!-- 分栏数 -->
+          <div class="flex flex-col gap-2">
+            <label
+              for="columnCount"
+              class="text-gray-700 text-sm tracking-widest"
+            >
+              分栏数
+            </label>
+            <input
+              type="number"
+              id="columnCount"
+              name="columnCount"
+              value="2"
+              step="1"
+              min="1"
+              placeholder="请输入分栏数"
+              class="w-40 px-3 py-2 bg-white/70 border-b-2 border-gray-400 text-gray-800 placeholder-gray-400 outline-none transition-all duration-300 focus:border-gray-700 focus:bg-white/90 rounded-t-sm"
+            />
+          </div>
+
+          <!-- 文件名 -->
+          <div class="flex flex-col gap-2">
+            <label
+              for="docxFilename"
+              class="text-gray-700 text-sm tracking-widest"
+            >
+              文件名
+            </label>
+            <input
+              type="text"
+              id="docxFilename"
+              name="docxFilename"
+              value="古诗词导出"
+              placeholder="请输入文件名"
+              class="w-56 px-3 py-2 bg-white/70 border-b-2 border-gray-400 text-gray-800 placeholder-gray-400 outline-none transition-all duration-300 focus:border-gray-700 focus:bg-white/90 rounded-t-sm"
+            />
+          </div>
+
+          <!-- 是否页码 -->
+          <div class="flex flex-col gap-2">
+            <span class="text-gray-700 text-sm tracking-widest"
+              >是否添加页码</span
+            >
+            <label
+              for="enablePageNumber"
+              class="inline-flex items-center gap-2 px-3 py-2 border-b-2 border-gray-400 rounded-t-sm cursor-pointer transition-all duration-300 hover:bg-white/90"
+            >
+              <input
+                type="checkbox"
+                id="enablePageNumber"
+                name="enablePageNumber"
+                checked
+                class="w-4 h-4 accent-gray-700 cursor-pointer"
+              />
+              <span class="text-gray-800 text-sm">启用页码</span>
+            </label>
+          </div>
+
+          <!-- 生成 DOCX -->
+          <div class="flex gap-3 ml-auto">
+            <button
+              type="submit"
+              class="px-5 py-2 bg-gray-700 text-gray-50 tracking-widest rounded-sm hover:bg-gray-800 active:scale-95 transition-all duration-200 shadow-md"
+            >
+              预览
+            </button>
+            <button
+              type="button"
+              class="px-5 py-2 bg-gray-700 text-gray-50 tracking-widest rounded-sm hover:bg-gray-800 active:scale-95 transition-all duration-200 shadow-md"
+            >
+              生成 DOCX
+            </button>
+            <button
+              type="reset"
+              class="px-5 py-2 bg-transparent text-gray-600 border border-gray-400 tracking-widest rounded-sm hover:bg-gray-200 active:scale-95 transition-all duration-200"
+            >
+              重 置
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
   </body>
 </html>
