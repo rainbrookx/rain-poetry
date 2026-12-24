@@ -150,10 +150,11 @@
               type="submit"
               class="px-5 py-2 bg-gray-700 text-gray-50 tracking-widest rounded-sm hover:bg-gray-800 active:scale-95 transition-all duration-200 shadow-md"
             >
-              预览
+              预 览
             </button>
             <button
               type="button"
+              id="genDocxBtn"
               class="px-5 py-2 bg-gray-700 text-gray-50 tracking-widest rounded-sm hover:bg-gray-800 active:scale-95 transition-all duration-200 shadow-md"
             >
               生成 DOCX
@@ -202,8 +203,7 @@
                     <input
                       type="checkbox"
                       id="selectAllPage"
-                      class="w-4 h-4 accent-gray-700 cursor-pointer"
-                      title="全选当前页"
+                      class="w-4 h-4 accent-gray-700"
                       disabled
                     />
                   </th>
@@ -272,5 +272,7 @@
         </div>
       </div>
     </div>
+
+    <script type="module" src="./js/quick-gen.js"></script>
   </body>
 </html>

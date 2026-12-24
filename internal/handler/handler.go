@@ -86,7 +86,7 @@ func HandleGenBySelected(db *sql.DB) http.HandlerFunc {
 
 		err = utildocx.GenPoetryDocx(&poetryList, &docxConfig, w)
 		if err != nil {
-			log.Fatal(err)
+			log.Println(err)
 		}
 	}
 }
@@ -94,30 +94,58 @@ func HandleGenBySelected(db *sql.DB) http.HandlerFunc {
 // HandleGenQuick /api/gen-quick
 func HandleGenQuick(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		var err error
-
-		dtoReq, docxConfig, err := utilreq.ParseGenQuick(r)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
+		err, docxConfig, poetryList, done := handleGenQuick1(w, r, db)
+		if done {
 			return
 		}
 
-		// 防止一次拉取过多
-		if dtoReq.Limit > 100 {
-			dtoReq.Limit = 100
-		}
-
-		var poetryList []model.Poetry
-		poetryList, err = queryPoetryByMinID(db, dtoReq.MinID, dtoReq.Limit)
 		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
-			return
+			log.Println(err)
 		}
 
 		err = utildocx.GenPoetryDocx(&poetryList, &docxConfig, w)
 		if err != nil {
-			log.Fatal(err)
+			log.Println(err)
 		}
+	}
+}
+
+func handleGenQuick1(w http.ResponseWriter, r *http.Request, db *sql.DB) (error, utildocx.DocxConfig, []model.Poetry, bool) {
+	var err error
+
+	dtoReq, docxConfig, err := utilreq.ParseGenQuick(r)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return nil, utildocx.DocxConfig{}, nil, true
+	}
+
+	// 防止一次拉取过多
+	if dtoReq.Limit > 100 {
+		dtoReq.Limit = 100
+	}
+
+	var poetryList []model.Poetry
+	poetryList, err = queryPoetryByMinID(db, dtoReq.MinID, dtoReq.Limit)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return nil, utildocx.DocxConfig{}, nil, true
+	}
+	return err, docxConfig, poetryList, false
+}
+
+// HandleGenQuickPreview /api/gen-quick-preview
+func HandleGenQuickPreview(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		err, _, poetryList, done := handleGenQuick1(w, r, db)
+		if done {
+			return
+		}
+
+		if err != nil {
+			log.Println(err)
+		}
+
+		dto.Success(w, poetryList)
 	}
 }
 
