@@ -72,6 +72,11 @@ func HandleGenBySelected(db *sql.DB) http.HandlerFunc {
 
 		var poetryList []model.Poetry
 		if dtoReq.IDList != nil {
+			// 防止一次拉取过多
+			if len(dtoReq.IDList) > 100 {
+				dtoReq.IDList = dtoReq.IDList[:100]
+			}
+
 			poetryList, err = queryPoetryByIDList(db, dtoReq.IDList)
 			if err != nil {
 				http.Error(w, err.Error(), http.StatusBadRequest)
@@ -95,6 +100,11 @@ func HandleGenQuick(db *sql.DB) http.HandlerFunc {
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
+		}
+
+		// 防止一次拉取过多
+		if dtoReq.Limit > 100 {
+			dtoReq.Limit = 100
 		}
 
 		var poetryList []model.Poetry
@@ -171,6 +181,8 @@ func queryPoetryByIDList(db *sql.DB, ids []int64) ([]model.Poetry, error) {
 	if len(ids) == 0 {
 		return nil, nil
 	}
+	where := "WHERE 1=1 "
+
 	// 生成占位符：?, ?, ?
 	placeholders := make([]string, len(ids))
 	args := make([]any, len(ids))
@@ -179,9 +191,11 @@ func queryPoetryByIDList(db *sql.DB, ids []int64) ([]model.Poetry, error) {
 		args[i] = id
 	}
 
+	where += "AND poetry_id IN (" + strings.Join(placeholders, ",") + ")"
+
 	query := `SELECT poetry_id, title, content, dynasty, author, tags
 	          FROM tb_poetry
-	          WHERE poetry_id IN (` + strings.Join(placeholders, ",") + `) ORDER BY poetry_id`
+	          ` + where + ` ORDER BY poetry_id`
 
 	rows, err := db.Query(query, args...)
 	if err != nil {
