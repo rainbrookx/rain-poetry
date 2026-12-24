@@ -1,4 +1,4 @@
-package util
+package utildocx
 
 import (
 	"archive/zip"
@@ -193,8 +193,8 @@ func defaultDocxConfig() DocxConfig {
 		ColumnCount:      2,
 		DocxFilename:     "rain-poetry.docx",
 		Font:             domain.Font{},
-		FontSize:         0,
-		EnablePageNumber: 0,
+		FontSize:         20,
+		EnablePageNumber: 1,
 	}
 }
 

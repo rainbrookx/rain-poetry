@@ -267,6 +267,10 @@ jumpPageInputEl.addEventListener("keydown", (e) => {
 // 生成 DOCX
 genDocxBtnEl.addEventListener("click", () => {
   console.log("生成 DOCX：", selectedIds);
+
+  req.downloadFile("/api/gen-by-selected?mt=2.5&mb=2.5&ml=2.5&mr=2.5&col=3&filename=报告.docx&pt=12&enablePage=1&idList=1,2,3");
+
+  // /api/gen-by-selected?mt=2.5&mb=2.5&ml=2.5&mr=2.5&col=3&filename=报告.docx&pt=12&enablePage=1&idList=1,2,3
 });
 
 function loadSearchForm() {

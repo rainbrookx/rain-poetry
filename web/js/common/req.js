@@ -38,7 +38,43 @@ async function request(url, options = {}) {
   return result.data;
 }
 
+async function downloadFile(url) {
+  const response = await fetch(BASE_URL + url, {
+    method: 'GET'
+  });
+
+  if (!response.ok) {
+    throw new Error(`下载失败：${response.status}`);
+  }
+
+  const disposition = response.headers.get('Content-Disposition');
+  let fileName = 'download';
+
+  if (disposition) {
+    const match = disposition.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)/i);
+    if (match) {
+      fileName = decodeURIComponent(match[1]);
+    }
+  }
+
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
+
+  try {
+    const a = document.createElement('a');
+    a.href = objectUrl;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  }
+}
+
+
 export default {
     BASE_URL,
     request,
+    downloadFile,
 }

@@ -2,14 +2,14 @@ package handler
 
 import (
 	"database/sql"
-	"fmt"
 	"log"
 	"net/http"
 	"strings"
 
 	"github.com/rainbrookx/rain-poetry/internal/dto"
 	"github.com/rainbrookx/rain-poetry/internal/model"
-	"github.com/rainbrookx/rain-poetry/internal/util"
+	"github.com/rainbrookx/rain-poetry/internal/util/utildocx"
+	"github.com/rainbrookx/rain-poetry/internal/util/utilreq"
 )
 
 // HandleSearchPoetry GET /api/poetry?title=静夜思&author=李白&limit=20&offset=0
@@ -28,12 +28,12 @@ func HandleSearchPoetry(db *sql.DB) http.HandlerFunc {
 		limit := 20
 		offset := 0
 		if v := q.Get("limit"); v != "" {
-			if n, err := parsePositiveInt(v); err == nil {
+			if n, err := utilreq.ParsePositiveInt(v); err == nil {
 				limit = n
 			}
 		}
 		if v := q.Get("offset"); v != "" {
-			if n, err := parseNonNegativeInt(v); err == nil {
+			if n, err := utilreq.ParseNonNegativeInt(v); err == nil {
 				offset = n
 			}
 		}
@@ -63,19 +63,34 @@ func HandleSearchPoetry(db *sql.DB) http.HandlerFunc {
 func HandleGenBySelected(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var err error
-		poetryList, err := queryPoetryByIDList(db, []int64{5, 2, 3, 4, 1})
 
-		margin := 2.0
-		docxConfig := util.DocxConfig{
-			MarginTop:        margin,
-			MarginBottom:     margin,
-			MarginLeft:       margin,
-			MarginRight:      margin,
-			ColumnCount:      2,
-			EnablePageNumber: 1,
+		dtoReq, err := utilreq.ParseGenBySelected(r)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
 		}
 
-		err = util.GenPoetryDocx(&poetryList, &docxConfig, w)
+		var poetryList []model.Poetry
+		if dtoReq.IDList != nil {
+			poetryList, err = queryPoetryByIDList(db, dtoReq.IDList)
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusBadRequest)
+				return
+			}
+		}
+
+		docxConfig := utildocx.DocxConfig{
+			MarginTop:        dtoReq.MT,
+			MarginBottom:     dtoReq.MB,
+			MarginLeft:       dtoReq.ML,
+			MarginRight:      dtoReq.MR,
+			ColumnCount:      dtoReq.Col,
+			DocxFilename:     dtoReq.Filename,
+			FontSize:         dtoReq.PT * 2,
+			EnablePageNumber: dtoReq.EnablePage,
+		}
+
+		err = utildocx.GenPoetryDocx(&poetryList, &docxConfig, w)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -87,24 +102,6 @@ func HandleGenQuick() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 
 	}
-}
-
-func parsePositiveInt(s string) (int, error) {
-	var n int
-	_, err := fmt.Sscanf(s, "%d", &n)
-	if err != nil || n <= 0 {
-		return 0, fmt.Errorf("invalid positive int: %s", s)
-	}
-	return n, nil
-}
-
-func parseNonNegativeInt(s string) (int, error) {
-	var n int
-	_, err := fmt.Sscanf(s, "%d", &n)
-	if err != nil || n < 0 {
-		return 0, fmt.Errorf("invalid non-negative int: %s", s)
-	}
-	return n, nil
 }
 
 // queryPoetrySearch 按标题、作者条件分页查询诗词列表，并返回符合条件的总数
