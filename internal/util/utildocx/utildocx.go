@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
 	"math"
 	"net/http"
 	"net/url"
@@ -104,7 +103,7 @@ func GenPoetryDocx(poetryList *[]model.Poetry, docxConfig *DocxConfig, w http.Re
 		return err
 	}
 	tmpPath := tmpFile.Name()
-	log.Println("临时文件路径:", tmpPath)
+	//log.Println("临时文件路径:", tmpPath)
 
 	// 无论成功失败都清理
 	defer func() {

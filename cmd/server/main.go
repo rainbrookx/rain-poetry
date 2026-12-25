@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io/fs"
 	"log"
@@ -16,11 +17,13 @@ import (
 	"github.com/rainbrookx/rain-poetry/internal/infrastructure/database"
 )
 
-const testFlag = false
-
 func main() {
-	if testFlag {
-		log.Println("[ testFlag = true ] 当前为测试情况")
+	// 加载配置
+	var err error
+
+	cfg, err := loadConfig("config/config.json")
+	if err != nil {
+		log.Fatal("配置文件加载失败", err.Error())
 		return
 	}
 
@@ -35,7 +38,7 @@ func main() {
 	mux.Handle("/", http.FileServerFS(subFS))
 
 	// 启动数据库
-	db, err := database.New("./data/poetry.db")
+	db, err := database.New(cfg.App.Data)
 	if err != nil {
 		log.Fatal("数据库初始化失败:", err)
 		return
@@ -58,7 +61,7 @@ func main() {
 	muxCORS := corsMiddleware(mux)
 
 	srv := &http.Server{
-		Addr:         "127.0.0.1:8080",
+		Addr:         cfg.App.Addr,
 		Handler:      muxCORS,
 		ReadTimeout:  10 * time.Second,
 		WriteTimeout: 10 * time.Second,
@@ -67,7 +70,7 @@ func main() {
 
 	// 启动 HTTP 服务
 	go func() {
-		log.Println("listening on 127.0.0.1:8080")
+		log.Println("listening on " + cfg.App.Addr)
 		if err = srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("HTTP 服务启动失败: %v", err)
 		}
@@ -114,4 +117,26 @@ func corsMiddleware(next http.Handler) http.Handler {
 
 		next.ServeHTTP(w, r)
 	})
+}
+
+type config struct {
+	App struct {
+		Addr string `json:"addr"`
+		Data string `json:"data"`
+	} `json:"app"`
+}
+
+func loadConfig(path string) (*config, error) {
+	var err error
+	file, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+
+	var cfg config
+	if err = json.Unmarshal(file, &cfg); err != nil {
+		return nil, err
+	}
+
+	return &cfg, nil
 }

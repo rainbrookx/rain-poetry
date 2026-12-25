@@ -194,12 +194,7 @@ vite.config.ts.timestamp-*
 
 
 # rainbrookx
-config.json
 /test/
 /data/
-
-# 开发阶段暂时不提交 - start
-web/test.html
-# 开发阶段暂时不提交 - end
 *.dox
 *.docx
