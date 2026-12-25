@@ -23,7 +23,6 @@ const jumpPageInputEl = document.getElementById("jumpPageInput");
 const jumpPageBtnEl = document.getElementById("jumpPageBtn");
 const selectAllPageEl = document.getElementById("selectAllPage");
 const selectedCountEl = document.getElementById("selectedCount");
-const genDocxBtnEl = document.getElementById("genDocxBtn");
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return "";
@@ -276,16 +275,6 @@ jumpPageInputEl.addEventListener("keydown", (e) => {
   }
 });
 
-// 生成 DOCX
-genDocxBtnEl.addEventListener("click", () => {
-  console.log("生成 DOCX：", selectedIds);
-
-  req.downloadFile(
-    "/api/gen-by-selected?mt=1&mb=2&ml=3&mr=4&col=3&filename=报告.docx&pt=10&idList=1,2,3",
-  );
-  // &enablePage=1
-});
-
 function loadSearchForm() {
   const params = new URLSearchParams(window.location.search);
 
@@ -307,3 +296,76 @@ function loadSearchForm() {
 }
 
 loadSearchForm();
+
+// ---------------------------------------------
+
+// 下载 DOCX dialog
+const genDocxBtnEl = document.getElementById("genDocxBtn");
+const backdropEl = document.getElementById("backdrop");
+const exportDialogEl = document.getElementById("exportDialog");
+const dialogFormEl = document.getElementById("dialogForm");
+const dialogCancelBtnEl = document.getElementById("dialogCancelBtn");
+
+function downloadDocxFile() {
+  console.log("生成 DOCX：", selectedIds);
+  const formData = new FormData(dialogFormEl);
+  const data = Object.fromEntries(formData.entries());
+  const res = validateDownloadDocxFile(data);
+  console.log(res);
+  if (!res.ok) {
+    msgTool.myMessageError(res.msg);
+  }
+
+  // req.downloadFile(
+  //   "/api/gen-by-selected?mt=1&mb=2&ml=3&mr=4&col=3&filename=报告.docx&pt=10&idList=1,2,3",
+  // );
+  // &enablePage=1
+}
+
+// 参数校验
+function validateDownloadDocxFile(data) {
+  // margin：1~5
+  const margin = Number(data.margin);
+  if (!Number.isInteger(margin) || margin < 1 || margin > 5) {
+    return { ok: false, msg: "margin 必须是 1~5 的整数" };
+  }
+
+  // columnCount：1~3
+  const columnCount = Number(data.columnCount);
+  if (!Number.isInteger(columnCount) || columnCount < 1 || columnCount > 3) {
+    return { ok: false, msg: "columnCount 必须是 1~3 的整数" };
+  }
+
+  // docxFilename：非空、长度≤100
+  const docxFilename = (data.docxFilename ?? "").trim();
+  if (docxFilename === "") {
+    return { ok: false, msg: "docxFilename 不能为空" };
+  }
+  if (docxFilename.length > 100) {
+    return { ok: false, msg: "docxFilename 不能超过100个字符" };
+  }
+
+  return { ok: true, msg: "校验通过" };
+}
+
+// 打开 dialog
+genDocxBtnEl.addEventListener("click", () => {
+  backdropEl.classList.remove("hidden");
+  exportDialogEl.show();
+});
+
+// 关闭 dialog
+dialogCancelBtnEl.addEventListener("click", (e) => {
+  e.preventDefault();
+  backdropEl.classList.add("hidden");
+  exportDialogEl.close();
+});
+
+// 提交事件 - 下载docx请求
+dialogFormEl.addEventListener("submit", (e) => {
+  e.preventDefault();
+  backdropEl.classList.add("hidden");
+  exportDialogEl.close();
+
+  downloadDocxFile();
+});

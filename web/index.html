@@ -199,6 +199,106 @@
       </div>
     </div>
 
+    <!-- 遮罩：和 dialog 兄弟，z 比 dialog 低 -->
+    <div id="backdrop" class="fixed inset-0 z-40 hidden bg-black/50"></div>
+    <dialog
+      class="fixed inset-0 top-10 z-50 mx-auto max-h-[90vh] w-fit overflow-auto rounded-sm border-2 border-gray-300 bg-gray-100 p-4"
+      id="exportDialog"
+    >
+      <form id="dialogForm" class="flex flex-col gap-3">
+        <div class="flex gap-3">
+          <!-- 页边距 -->
+          <div class="flex flex-col gap-1">
+            <label for="margin" class="text-xs tracking-widest text-gray-700"
+              >页边距</label
+            >
+            <input
+              type="number"
+              id="margin"
+              name="margin"
+              value="1"
+              step="0.1"
+              placeholder="请输入页边距"
+              class="rounded-t-sm border-b-2 border-gray-400 bg-white/70 px-2 py-1.5 text-xs text-gray-800 placeholder-gray-400 transition-all duration-300 outline-none focus:border-gray-700 focus:bg-white/90"
+            />
+          </div>
+
+          <!-- 分栏数 -->
+          <div class="flex flex-col gap-1">
+            <label
+              for="columnCount"
+              class="text-xs tracking-widest text-gray-700"
+              >分栏数</label
+            >
+            <input
+              type="number"
+              id="columnCount"
+              name="columnCount"
+              value="2"
+              step="1"
+              min="1"
+              placeholder="请输入分栏数"
+              class="rounded-t-sm border-b-2 border-gray-400 bg-white/70 px-2 py-1.5 text-xs text-gray-800 placeholder-gray-400 transition-all duration-300 outline-none focus:border-gray-700 focus:bg-white/90"
+            />
+          </div>
+        </div>
+
+        <!-- 文件名 -->
+        <div class="flex flex-col gap-1">
+          <label
+            for="docxFilename"
+            class="text-xs tracking-widest text-gray-700"
+            >文件名</label
+          >
+          <input
+            type="text"
+            id="docxFilename"
+            name="docxFilename"
+            value="古诗词导出"
+            placeholder="请输入文件名"
+            class="rounded-t-sm border-b-2 border-gray-400 bg-white/70 px-2 py-1.5 text-xs text-gray-800 placeholder-gray-400 transition-all duration-300 outline-none focus:border-gray-700 focus:bg-white/90"
+          />
+        </div>
+
+        <!-- 是否页码 -->
+        <div class="flex flex-col gap-1">
+          <span class="text-xs tracking-widest text-gray-700"
+            >是否添加页码</span
+          >
+          <label
+            for="enablePageNumber"
+            class="inline-flex cursor-pointer items-center gap-2 rounded-t-sm border-b-2 border-gray-400 px-2 py-1.5 text-xs transition-all duration-300 hover:bg-white/90"
+          >
+            <input
+              type="checkbox"
+              id="enablePageNumber"
+              name="enablePageNumber"
+              checked
+              class="h-3.5 w-3.5 cursor-pointer accent-gray-700"
+            />
+            <span class="text-xs text-gray-800">启用页码</span>
+          </label>
+        </div>
+
+        <!-- 底部按钮 -->
+        <div class="flex justify-center gap-4">
+          <button
+            type="submit"
+            class="rounded-sm bg-gray-700 px-3 py-1.5 text-gray-50 transition-colors hover:bg-gray-800"
+          >
+            下载
+          </button>
+          <button
+            type="button"
+            id="dialogCancelBtn"
+            class="rounded-sm border border-gray-400 px-3 py-1.5 text-gray-600 transition-colors hover:bg-gray-200"
+          >
+            取消
+          </button>
+        </div>
+      </form>
+    </dialog>
+
     <script type="module" src="./js/index.js"></script>
   </body>
 </html>
