@@ -69,7 +69,7 @@ async function renderTable() {
     </tr>
   `;
 
-  const rs = await req.request(`/api/poetry?${params.toString()}`);
+  const rs = await req.request(`/api/gen-quick-preview?${params.toString()}`);
 
   if (token !== renderToken) {
     return; // 旧请求直接丢弃
@@ -140,8 +140,6 @@ async function renderTable() {
   updateSelectAllState();
 }
 
-function loadPage() {
-  renderTable();
-}
+function loadPage() {}
 
 loadPage();

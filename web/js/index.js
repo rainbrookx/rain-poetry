@@ -315,14 +315,6 @@ const dialogFormEl = document.getElementById("dialogForm");
 const dialogCancelBtnEl = document.getElementById("dialogCancelBtn");
 
 function downloadDocxFile() {
-  msgTool.myMessageError("请先选择需要导出的诗词");
-  if (selectedIds.size <= 0) {
-    msgTool.myMessageError("请先选择需要导出的诗词");
-    backdropEl.classList.add("hidden");
-    exportDialogEl.close();
-    return;
-  }
-
   const formData = new FormData(dialogFormEl);
   const data = Object.fromEntries(formData.entries());
   const res = validateDownloadDocxFile(data);
@@ -377,6 +369,11 @@ function validateDownloadDocxFile(data) {
 
 // 打开 dialog
 genDocxBtnEl.addEventListener("click", () => {
+  if (selectedIds.size <= 0) {
+    msgTool.myMessageError("请先选择需要导出的诗词");
+    return;
+  }
+
   backdropEl.classList.remove("hidden");
   exportDialogEl.show();
 });
