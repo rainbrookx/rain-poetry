@@ -6,9 +6,13 @@
   "scripts": {
     "dev": "vite --open",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "format:web": "prettier --write web",
+    "format:web:check": "prettier --check web"
   },
   "devDependencies": {
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "vite": "^8.4.5"
   },
   "dependencies": {

@@ -6,10 +6,10 @@
     <link rel="stylesheet" href="./lib/tailwind.css" />
   </head>
 
-  <body class="bg-gray-100 min-h-screen">
+  <body class="min-h-screen bg-gray-100">
     <!-- header -->
     <hr />
-    <div class="mx-auto w-full max-w-6xl my-3 px-4">
+    <div class="mx-auto my-3 w-full max-w-6xl px-4">
       <!-- 导航栏 -->
       <div class="flex gap-10">
         <a href="./index.html" class="border-b-2 border-transparent px-2 py-1"
@@ -20,26 +20,26 @@
     </div>
 
     <!-- 装饰分割线 -->
-    <hr class="border-0 h-0.5 bg-gray-300" />
+    <hr class="h-0.5 border-0 bg-gray-300" />
 
     <!-- 主体 -->
     <div class="mx-auto w-full max-w-6xl p-4">
       <form
         id="searchForm"
-        class="mb-3 p-4 bg-gray-50/80 border border-gray-300 rounded-lg shadow-sm backdrop-blur-sm relative overflow-hidden"
+        class="relative mb-3 overflow-hidden rounded-lg border border-gray-300 bg-gray-50/80 p-4 shadow-sm backdrop-blur-sm"
       >
         <!-- 水墨淡晕装饰，纯 Tailwind 实现 -->
         <div
-          class="pointer-events-none absolute -top-10 -left-10 w-40 h-40 rounded-full bg-gray-400/10 blur-2xl"
+          class="pointer-events-none absolute -top-10 -left-10 h-40 w-40 rounded-full bg-gray-400/10 blur-2xl"
         ></div>
         <div
-          class="pointer-events-none absolute -bottom-12 -right-8 w-48 h-48 rounded-full bg-gray-500/10 blur-3xl"
+          class="pointer-events-none absolute -right-8 -bottom-12 h-48 w-48 rounded-full bg-gray-500/10 blur-3xl"
         ></div>
 
         <div class="relative flex flex-wrap items-end gap-5">
           <!-- 起始ID -->
           <div class="flex flex-col gap-2">
-            <label for="minID" class="text-gray-700 text-sm tracking-widest">
+            <label for="minID" class="text-sm tracking-widest text-gray-700">
               起始ID
             </label>
             <input
@@ -49,13 +49,13 @@
               step="1"
               min="0"
               placeholder="请输入起始ID"
-              class="w-40 px-3 py-2 bg-white/70 border-b-2 border-gray-400 text-gray-800 placeholder-gray-400 outline-none transition-all duration-300 focus:border-gray-700 focus:bg-white/90 rounded-t-sm"
+              class="w-40 rounded-t-sm border-b-2 border-gray-400 bg-white/70 px-3 py-2 text-gray-800 placeholder-gray-400 transition-all duration-300 outline-none focus:border-gray-700 focus:bg-white/90"
             />
           </div>
 
           <!-- 生成数量 -->
           <div class="flex flex-col gap-2">
-            <label for="limit" class="text-gray-700 text-sm tracking-widest">
+            <label for="limit" class="text-sm tracking-widest text-gray-700">
               生成数量
             </label>
             <input
@@ -66,13 +66,13 @@
               min="1"
               value="20"
               placeholder="请输入生成数量"
-              class="w-40 px-3 py-2 bg-white/70 border-b-2 border-gray-400 text-gray-800 placeholder-gray-400 outline-none transition-all duration-300 focus:border-gray-700 focus:bg-white/90 rounded-t-sm"
+              class="w-40 rounded-t-sm border-b-2 border-gray-400 bg-white/70 px-3 py-2 text-gray-800 placeholder-gray-400 transition-all duration-300 outline-none focus:border-gray-700 focus:bg-white/90"
             />
           </div>
 
           <!-- 页边距 -->
           <div class="flex flex-col gap-2">
-            <label for="margin" class="text-gray-700 text-sm tracking-widest">
+            <label for="margin" class="text-sm tracking-widest text-gray-700">
               页边距
             </label>
             <input
@@ -82,7 +82,7 @@
               value="1"
               step="0.1"
               placeholder="请输入页边距"
-              class="w-40 px-3 py-2 bg-white/70 border-b-2 border-gray-400 text-gray-800 placeholder-gray-400 outline-none transition-all duration-300 focus:border-gray-700 focus:bg-white/90 rounded-t-sm"
+              class="w-40 rounded-t-sm border-b-2 border-gray-400 bg-white/70 px-3 py-2 text-gray-800 placeholder-gray-400 transition-all duration-300 outline-none focus:border-gray-700 focus:bg-white/90"
             />
           </div>
 
@@ -90,7 +90,7 @@
           <div class="flex flex-col gap-2">
             <label
               for="columnCount"
-              class="text-gray-700 text-sm tracking-widest"
+              class="text-sm tracking-widest text-gray-700"
             >
               分栏数
             </label>
@@ -102,7 +102,7 @@
               step="1"
               min="1"
               placeholder="请输入分栏数"
-              class="w-40 px-3 py-2 bg-white/70 border-b-2 border-gray-400 text-gray-800 placeholder-gray-400 outline-none transition-all duration-300 focus:border-gray-700 focus:bg-white/90 rounded-t-sm"
+              class="w-40 rounded-t-sm border-b-2 border-gray-400 bg-white/70 px-3 py-2 text-gray-800 placeholder-gray-400 transition-all duration-300 outline-none focus:border-gray-700 focus:bg-white/90"
             />
           </div>
 
@@ -110,7 +110,7 @@
           <div class="flex flex-col gap-2">
             <label
               for="docxFilename"
-              class="text-gray-700 text-sm tracking-widest"
+              class="text-sm tracking-widest text-gray-700"
             >
               文件名
             </label>
@@ -120,48 +120,48 @@
               name="docxFilename"
               value="古诗词导出"
               placeholder="请输入文件名"
-              class="w-56 px-3 py-2 bg-white/70 border-b-2 border-gray-400 text-gray-800 placeholder-gray-400 outline-none transition-all duration-300 focus:border-gray-700 focus:bg-white/90 rounded-t-sm"
+              class="w-56 rounded-t-sm border-b-2 border-gray-400 bg-white/70 px-3 py-2 text-gray-800 placeholder-gray-400 transition-all duration-300 outline-none focus:border-gray-700 focus:bg-white/90"
             />
           </div>
 
           <!-- 是否页码 -->
           <div class="flex flex-col gap-2">
-            <span class="text-gray-700 text-sm tracking-widest"
+            <span class="text-sm tracking-widest text-gray-700"
               >是否添加页码</span
             >
             <label
               for="enablePageNumber"
-              class="inline-flex items-center gap-2 px-3 py-2 border-b-2 border-gray-400 rounded-t-sm cursor-pointer transition-all duration-300 hover:bg-white/90"
+              class="inline-flex cursor-pointer items-center gap-2 rounded-t-sm border-b-2 border-gray-400 px-3 py-2 transition-all duration-300 hover:bg-white/90"
             >
               <input
                 type="checkbox"
                 id="enablePageNumber"
                 name="enablePageNumber"
                 checked
-                class="w-4 h-4 accent-gray-700 cursor-pointer"
+                class="h-4 w-4 cursor-pointer accent-gray-700"
               />
-              <span class="text-gray-800 text-sm">启用页码</span>
+              <span class="text-sm text-gray-800">启用页码</span>
             </label>
           </div>
 
           <!-- 生成 DOCX -->
-          <div class="flex gap-3 ml-auto">
+          <div class="ml-auto flex gap-3">
             <button
               type="submit"
-              class="px-5 py-2 bg-gray-700 text-gray-50 tracking-widest rounded-sm hover:bg-gray-800 active:scale-95 transition-all duration-200 shadow-md"
+              class="rounded-sm bg-gray-700 px-5 py-2 tracking-widest text-gray-50 shadow-md transition-all duration-200 hover:bg-gray-800 active:scale-95"
             >
               预 览
             </button>
             <button
               type="button"
               id="genDocxBtn"
-              class="px-5 py-2 bg-gray-700 text-gray-50 tracking-widest rounded-sm hover:bg-gray-800 active:scale-95 transition-all duration-200 shadow-md"
+              class="rounded-sm bg-gray-700 px-5 py-2 tracking-widest text-gray-50 shadow-md transition-all duration-200 hover:bg-gray-800 active:scale-95"
             >
               生成 DOCX
             </button>
             <button
               type="reset"
-              class="px-5 py-2 bg-transparent text-gray-600 border border-gray-400 tracking-widest rounded-sm hover:bg-gray-200 active:scale-95 transition-all duration-200"
+              class="rounded-sm border border-gray-400 bg-transparent px-5 py-2 tracking-widest text-gray-600 transition-all duration-200 hover:bg-gray-200 active:scale-95"
             >
               重 置
             </button>
@@ -169,49 +169,45 @@
         </div>
       </form>
 
-            <div
-        class="p-4 bg-gray-50/80 border border-gray-300 rounded-lg shadow-sm relative"
+      <div
+        class="relative rounded-lg border border-gray-300 bg-gray-50/80 p-4 shadow-sm"
       >
         <!-- 水墨淡晕装饰 -->
         <div
-          class="pointer-events-none absolute -top-10 -left-10 w-40 h-40 rounded-full bg-gray-400/10 blur-2xl"
+          class="pointer-events-none absolute -top-10 -left-10 h-40 w-40 rounded-full bg-gray-400/10 blur-2xl"
         ></div>
         <div
-          class="pointer-events-none absolute -bottom-12 -right-8 w-48 h-48 rounded-full bg-gray-500/10 blur-3xl"
+          class="pointer-events-none absolute -right-8 -bottom-12 h-48 w-48 rounded-full bg-gray-500/10 blur-3xl"
         ></div>
 
         <div class="relative">
           <!-- 表格容器 -->
           <div
-            class="overflow-x-auto border border-gray-300 rounded-sm bg-white/60"
+            class="overflow-x-auto rounded-sm border border-gray-300 bg-white/60"
           >
-            <table
-              class="w-full table-fixed text-left text-gray-700 min-w-0"
-            >
+            <table class="w-full min-w-0 table-fixed text-left text-gray-700">
               <colgroup>
                 <col class="w-12" />
                 <col class="w-24" />
                 <col class="w-48" />
-                <col class="min-w-48"/>
+                <col class="min-w-48" />
                 <col class="w-24" />
                 <col class="w-32" />
                 <col class="w-40" />
               </colgroup>
               <thead>
-                <tr class="bg-gray-200/80 border-b-2 border-gray-400">
+                <tr class="border-b-2 border-gray-400 bg-gray-200/80">
                   <th class="px-4 py-3">
                     <input
                       type="checkbox"
                       id="selectAllPage"
-                      class="w-4 h-4 accent-gray-700"
+                      class="h-4 w-4 accent-gray-700"
                       disabled
                     />
                   </th>
                   <th class="px-4 py-3 text-sm tracking-wider">ID</th>
                   <th class="px-4 py-3 text-sm tracking-wider">标题</th>
-                  <th class="px-4 py-3 text-sm tracking-wider">
-                    内容
-                  </th>
+                  <th class="px-4 py-3 text-sm tracking-wider">内容</th>
                   <th class="px-4 py-3 text-sm tracking-wider">朝代</th>
                   <th class="px-4 py-3 text-sm tracking-wider">作者</th>
                   <th class="px-4 py-3 text-sm tracking-wider">标签</th>
@@ -234,7 +230,7 @@
             <div class="flex flex-wrap items-center gap-2 text-sm">
               <button
                 id="prevPage"
-                class="px-3 py-1.5 border border-gray-400 text-gray-600 rounded-sm hover:bg-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                class="rounded-sm border border-gray-400 px-3 py-1.5 text-gray-600 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 上一页
               </button>
@@ -246,23 +242,23 @@
 
               <button
                 id="nextPage"
-                class="px-3 py-1.5 border border-gray-400 text-gray-600 rounded-sm hover:bg-gray-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                class="rounded-sm border border-gray-400 px-3 py-1.5 text-gray-600 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 下一页
               </button>
 
-              <div class="flex items-center gap-2 ml-2">
+              <div class="ml-2 flex items-center gap-2">
                 <span class="text-gray-600">跳至</span>
                 <input
                   id="jumpPageInput"
                   type="number"
                   min="1"
                   step="1"
-                  class="w-16 px-2 py-1.5 bg-white/70 border border-gray-400 rounded-sm text-gray-800 outline-none focus:border-gray-700"
+                  class="w-16 rounded-sm border border-gray-400 bg-white/70 px-2 py-1.5 text-gray-800 outline-none focus:border-gray-700"
                 />
                 <button
                   id="jumpPageBtn"
-                  class="px-3 py-1.5 bg-gray-700 text-gray-50 rounded-sm hover:bg-gray-800 transition-colors"
+                  class="rounded-sm bg-gray-700 px-3 py-1.5 text-gray-50 transition-colors hover:bg-gray-800"
                 >
                   确定
                 </button>

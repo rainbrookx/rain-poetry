@@ -1,5 +1,5 @@
 import req from "./common/req.js";
-import msgTool from "./common/msg-tool.js"
+import msgTool from "./common/msg-tool.js";
 import validation from "./common/validation.js";
 
 // 接口返回的数据
@@ -269,7 +269,9 @@ jumpPageInputEl.addEventListener("keydown", (e) => {
 genDocxBtnEl.addEventListener("click", () => {
   console.log("生成 DOCX：", selectedIds);
 
-  req.downloadFile("/api/gen-by-selected?mt=1&mb=2&ml=3&mr=4&col=3&filename=报告.docx&pt=10&idList=1,2,3");
+  req.downloadFile(
+    "/api/gen-by-selected?mt=1&mb=2&ml=3&mr=4&col=3&filename=报告.docx&pt=10&idList=1,2,3",
+  );
   // &enablePage=1
 });
 

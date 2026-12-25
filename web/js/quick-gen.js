@@ -145,7 +145,7 @@ async function renderTable() {
 }
 
 function loadPage() {
-    renderTable();
+  renderTable();
 }
 
 loadPage();
