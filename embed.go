@@ -2,5 +2,5 @@ package rain_poetry
 
 import "embed"
 
-//go:embed web
+//go:embed dist
 var WebFS embed.FS

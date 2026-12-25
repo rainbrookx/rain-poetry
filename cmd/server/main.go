@@ -24,7 +24,7 @@ func main() {
 		return
 	}
 
-	subFS, err := fs.Sub(rainPoetry.WebFS, "web")
+	subFS, err := fs.Sub(rainPoetry.WebFS, "dist")
 	if err != nil {
 		log.Fatal("静态资源加载失败", err.Error())
 		return

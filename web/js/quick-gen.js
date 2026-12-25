@@ -49,7 +49,7 @@ async function renderTable() {
     }
   }
 
-  poetryTableBodyEl.innerHTML = html`<tr>
+  poetryTableBodyEl.innerHTML = /* HTML */ `<tr>
       <td colspan="7" class="py-8 text-center">
         <div class="inline-flex text-indigo-600">
           <span>加载中</span>
@@ -87,7 +87,7 @@ async function renderTable() {
       } catch (err) {
         tags = [];
       }
-      return html`
+      return /* HTML */ `
         <tr
           class="border-b border-gray-200 transition-colors hover:bg-gray-100/70"
         >
