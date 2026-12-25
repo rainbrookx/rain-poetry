@@ -182,8 +182,6 @@
                 <input
                   id="jumpPageInput"
                   type="number"
-                  min="1"
-                  step="1"
                   class="w-16 rounded-sm border border-gray-400 bg-white/70 px-2 py-1.5 text-gray-800 outline-none focus:border-gray-700"
                 />
                 <button
@@ -205,7 +203,7 @@
       class="fixed inset-0 top-10 z-50 mx-auto max-h-[90vh] w-fit overflow-auto rounded-sm border-2 border-gray-300 bg-gray-100 p-4"
       id="exportDialog"
     >
-      <form id="dialogForm" class="flex flex-col gap-3">
+      <form novalidate id="dialogForm" class="flex flex-col gap-3">
         <div class="flex gap-3">
           <!-- 页边距 -->
           <div class="flex flex-col gap-1">
@@ -218,7 +216,6 @@
               name="margin"
               value="1"
               step="0.1"
-              min="1"
               placeholder="请输入页边距"
               class="rounded-t-sm border-b-2 border-gray-400 bg-white/70 px-2 py-1.5 text-xs text-gray-800 placeholder-gray-400 transition-all duration-300 outline-none focus:border-gray-700 focus:bg-white/90"
             />
@@ -236,8 +233,6 @@
               id="columnCount"
               name="columnCount"
               value="2"
-              step="1"
-              min="1"
               placeholder="请输入分栏数"
               class="rounded-t-sm border-b-2 border-gray-400 bg-white/70 px-2 py-1.5 text-xs text-gray-800 placeholder-gray-400 transition-all duration-300 outline-none focus:border-gray-700 focus:bg-white/90"
             />

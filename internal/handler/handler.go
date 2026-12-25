@@ -239,7 +239,7 @@ func queryPoetryByIDList(db *sql.DB, ids []int64) ([]model.Poetry, error) {
 func queryPoetryByMinID(db *sql.DB, minID, Limit int64) ([]model.Poetry, error) {
 	query := `SELECT poetry_id, title, content, dynasty, author, tags
 	          FROM tb_poetry
-	          WHERE poetry_id > ? ORDER BY poetry_id LIMIT ?`
+	          WHERE poetry_id >= ? ORDER BY poetry_id LIMIT ?`
 
 	rows, err := db.Query(query, minID, Limit)
 	if err != nil {

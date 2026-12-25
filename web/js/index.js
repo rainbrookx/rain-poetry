@@ -52,28 +52,7 @@ async function renderTable() {
     }
   }
 
-  poetryTableBodyEl.innerHTML = /* HTML */ `
-    <tr>
-      <td colspan="7" class="py-8 text-center">
-        <div
-          class="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600"
-        >
-          <span>加载中</span>
-          <span class="flex gap-0.5">
-            <span
-              class="h-1 w-1 animate-bounce rounded-full bg-indigo-500 [animation-delay:-0.3s]"
-            ></span>
-            <span
-              class="h-1 w-1 animate-bounce rounded-full bg-indigo-500 [animation-delay:-0.15s]"
-            ></span>
-            <span
-              class="h-1 w-1 animate-bounce rounded-full bg-indigo-500"
-            ></span>
-          </span>
-        </div>
-      </td>
-    </tr>
-  `;
+  poetryTableBodyEl.innerHTML = req.loadingHTML;
 
   const rs = await req.request(`/api/poetry?${params.toString()}`);
 
@@ -145,8 +124,6 @@ async function renderTable() {
 
   prevPageEl.disabled = currentPage <= 1;
   nextPageEl.disabled = currentPage >= totalPages;
-
-  jumpPageInputEl.max = totalPages;
 
   updateSelectAllState();
 

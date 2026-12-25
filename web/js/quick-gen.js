@@ -1,11 +1,11 @@
 import req from "./common/req.js";
+import msgTool from "./common/msg-tool.js";
+import validation from "./common/validation.js";
 
 // 接口返回的数据
 let poetryList = [];
 
-const pageSize = 20;
 let currentPage = 1;
-let totalPages = 1;
 
 const searchFormEl = document.getElementById("searchForm");
 const poetryTableBodyEl = document.getElementById("poetryTableBody");
@@ -30,60 +30,52 @@ function escapeHtml(str) {
 
 // 渲染表格
 let renderToken = 0; // 加请求令牌防竞态
-async function renderTable() {
+async function renderTable(isFetch) {
   const token = ++renderToken;
-  // 获取前端页面的查询参数
-  const formData = new FormData(searchFormEl);
-  const params = new URLSearchParams({
-    limit: pageSize,
-    offset: (currentPage - 1) * pageSize,
-  });
 
-  for (const [key, value] of formData.entries()) {
-    const v = String(value).trim();
-    if (v) {
-      params.set(key, v);
+  if (isFetch === true) {
+    poetryTableBodyEl.innerHTML = req.loadingHTML;
+
+    // 获取前端页面的查询参数
+    const formData = new FormData(searchFormEl);
+    const data = Object.fromEntries(formData.entries());
+    const res = validateDownloadDocxFile(data);
+    if (!res.ok) {
+      msgTool.myMessageError(res.msg);
+      return;
     }
+
+    const params = new URLSearchParams({
+      minID: data.minID,
+      limit: data.limit,
+    });
+
+    const rs = await req.request(`/api/gen-quick-preview?${params.toString()}`);
+
+    if (token !== renderToken) {
+      return; // 旧请求直接丢弃
+    }
+
+    // 列表，总数据条数 totalCount = poetryList.length
+    poetryList = rs || [];
+    // 当前页码
+    currentPage = 1;
   }
 
-  poetryTableBodyEl.innerHTML = /* HTML */ `
-    <tr>
-      <td colspan="7" class="py-8 text-center">
-        <div
-          class="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600"
-        >
-          <span>加载中</span>
-          <span class="flex gap-0.5">
-            <span
-              class="h-1 w-1 animate-bounce rounded-full bg-indigo-500 [animation-delay:-0.3s]"
-            ></span>
-            <span
-              class="h-1 w-1 animate-bounce rounded-full bg-indigo-500 [animation-delay:-0.15s]"
-            ></span>
-            <span
-              class="h-1 w-1 animate-bounce rounded-full bg-indigo-500"
-            ></span>
-          </span>
-        </div>
-      </td>
-    </tr>
-  `;
+  // 每页条数
+  const pageSize = 20;
+  // 总数据条数
+  const totalCount = poetryList.length || 0;
+  // 总页数
+  const totalPages = Math.ceil(totalCount / pageSize);
 
-  const rs = await req.request(`/api/gen-quick-preview?${params.toString()}`);
-
-  if (token !== renderToken) {
-    return; // 旧请求直接丢弃
-  }
-
-  poetryList = rs.list || [];
-  const limit = rs.limit || 20;
-  const offset = rs.offset || 0;
-  currentPage = Math.floor(offset / limit) + 1;
-  const totalCount = rs.totalCount || 0;
-  totalPages = Math.ceil(totalCount / limit);
+  // 前端分页
+  const startIndex = (currentPage - 1) * pageSize;
+  const endIndex = startIndex + pageSize;
+  const pageData = poetryList.slice(startIndex, endIndex);
 
   // 渲染：表格
-  poetryTableBodyEl.innerHTML = poetryList
+  poetryTableBodyEl.innerHTML = pageData
     .map((item) => {
       // tags 是 JSON 字符串，需要解析
       let tags = [];
@@ -134,11 +126,79 @@ async function renderTable() {
 
   prevPageEl.disabled = currentPage <= 1;
   nextPageEl.disabled = currentPage >= totalPages;
-
-  jumpPageInputEl.max = totalPages;
-
-  updateSelectAllState();
 }
+
+// 参数校验
+function validateDownloadDocxFile(data) {
+  // minID：大于0
+  const minID = Number(data.minID);
+  if (!Number.isInteger(minID) || minID < 1) {
+    return { ok: false, msg: "起始ID 范围 正整数" };
+  }
+
+  // limit：1~100
+  const limit = Number(data.limit);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+    return { ok: false, msg: "生成数量 范围 1~100 的整数" };
+  }
+
+  // margin：1~5
+  const margin = Number(data.margin);
+  if (margin < 1 || margin > 5) {
+    return { ok: false, msg: "页边距 范围 1~5" };
+  }
+
+  // columnCount：1~3
+  const columnCount = Number(data.columnCount);
+  if (!Number.isInteger(columnCount) || columnCount < 1 || columnCount > 3) {
+    return { ok: false, msg: "分栏数 范围 1~3 的整数" };
+  }
+
+  // docxFilename：非空、长度≤100
+  const docxFilename = (data.docxFilename ?? "").trim();
+  if (docxFilename === "") {
+    return { ok: false, msg: "文件名 不能为空" };
+  }
+  if (docxFilename.length > 100) {
+    return { ok: false, msg: "文件名 不能超过100个字符" };
+  }
+
+  return { ok: true, msg: "校验通过" };
+}
+
+// 搜索事件（预览）
+searchFormEl.addEventListener("submit", (e) => {
+  e.preventDefault();
+  currentPage = 1;
+
+  renderTable(true);
+});
+
+// 重置事件
+searchFormEl.addEventListener("reset", () => {
+  requestAnimationFrame(() => {
+    currentPage = 1;
+    poetryList = [];
+
+    renderTable(false);
+  });
+});
+
+// 上一页按钮
+prevPageEl.addEventListener("click", () => {
+  if (currentPage > 1) {
+    currentPage--;
+    renderTable(false);
+  }
+});
+
+// 下一页按钮
+nextPageEl.addEventListener("click", () => {
+  if (currentPage < poetryList.length) {
+    currentPage++;
+    renderTable(false);
+  }
+});
 
 function loadPage() {}
 

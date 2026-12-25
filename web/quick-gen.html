@@ -26,6 +26,7 @@
     <div class="mx-auto w-full max-w-6xl p-4">
       <form
         id="searchForm"
+        novalidate
         class="relative mb-3 overflow-hidden rounded-lg border border-gray-300 bg-gray-50/80 p-4 shadow-sm backdrop-blur-sm"
       >
         <!-- 水墨淡晕装饰，纯 Tailwind 实现 -->
@@ -46,8 +47,6 @@
               type="number"
               id="minID"
               name="minID"
-              step="1"
-              min="1"
               placeholder="请输入起始ID"
               class="w-40 rounded-t-sm border-b-2 border-gray-400 bg-white/70 px-3 py-2 text-gray-800 placeholder-gray-400 transition-all duration-300 outline-none focus:border-gray-700 focus:bg-white/90"
             />
@@ -62,9 +61,7 @@
               type="number"
               id="limit"
               name="limit"
-              step="1"
-              min="1"
-              value="20"
+              value="100"
               placeholder="请输入生成数量"
               class="w-40 rounded-t-sm border-b-2 border-gray-400 bg-white/70 px-3 py-2 text-gray-800 placeholder-gray-400 transition-all duration-300 outline-none focus:border-gray-700 focus:bg-white/90"
             />
@@ -99,8 +96,6 @@
               id="columnCount"
               name="columnCount"
               value="2"
-              step="1"
-              min="1"
               placeholder="请输入分栏数"
               class="w-40 rounded-t-sm border-b-2 border-gray-400 bg-white/70 px-3 py-2 text-gray-800 placeholder-gray-400 transition-all duration-300 outline-none focus:border-gray-700 focus:bg-white/90"
             />
@@ -252,8 +247,6 @@
                 <input
                   id="jumpPageInput"
                   type="number"
-                  min="1"
-                  step="1"
                   class="w-16 rounded-sm border border-gray-400 bg-white/70 px-2 py-1.5 text-gray-800 outline-none focus:border-gray-700"
                 />
                 <button
