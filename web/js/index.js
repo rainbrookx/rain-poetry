@@ -287,6 +287,7 @@ function loadSearchForm() {
   if (!Number.isNaN(cp) && cp >= 1) currentPage = cp;
 
   // 参数校验的绑定
+  // TODO 需要修改
   validation.bindIntRangeInput(jumpPageInputEl, 1, 5);
 
   renderTable();
