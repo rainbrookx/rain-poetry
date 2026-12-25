@@ -307,19 +307,30 @@ const dialogFormEl = document.getElementById("dialogForm");
 const dialogCancelBtnEl = document.getElementById("dialogCancelBtn");
 
 function downloadDocxFile() {
-  console.log("生成 DOCX：", selectedIds);
   const formData = new FormData(dialogFormEl);
   const data = Object.fromEntries(formData.entries());
   const res = validateDownloadDocxFile(data);
-  console.log(res);
   if (!res.ok) {
     msgTool.myMessageError(res.msg);
+    return;
   }
 
-  // req.downloadFile(
-  //   "/api/gen-by-selected?mt=1&mb=2&ml=3&mr=4&col=3&filename=报告.docx&pt=10&idList=1,2,3",
-  // );
-  // &enablePage=1
+  backdropEl.classList.add("hidden");
+  exportDialogEl.close();
+
+  const params = new URLSearchParams({
+    mt: data.margin,
+    mb: data.margin,
+    ml: data.margin,
+    mr: data.margin,
+    col: data.columnCount,
+    filename: `${data.docxFilename}.docx`,
+
+    // enablePage=1开启页码
+    enablePage: data.enablePageNumber === "on" ? 1 : 0,
+    idList: Array.from(selectedIds).join(","),
+  });
+  req.downloadFile(`/api/gen-by-selected?${params.toString()}`);
 }
 
 // 参数校验
@@ -364,8 +375,6 @@ dialogCancelBtnEl.addEventListener("click", (e) => {
 // 提交事件 - 下载docx请求
 dialogFormEl.addEventListener("submit", (e) => {
   e.preventDefault();
-  backdropEl.classList.add("hidden");
-  exportDialogEl.close();
 
   downloadDocxFile();
 });
