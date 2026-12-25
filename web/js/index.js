@@ -1,4 +1,6 @@
 import req from "./common/req.js";
+import msgTool from "./common/msg-tool.js"
+import validation from "./common/validation.js";
 
 // 接口返回的数据
 let poetryList = [];
@@ -252,8 +254,7 @@ jumpPageBtnEl.addEventListener("click", () => {
     syncPageToUrl();
     renderTable();
   } else {
-    // TODO 需要替换掉 alert
-    alert(`请输入 1 到 ${totalPages} 之间的页码`);
+    msgTool.myMessageError(`请输入 1 到 ${totalPages} 之间的页码`);
   }
 });
 
@@ -284,6 +285,9 @@ function loadSearchForm() {
 
   const cp = parseInt(params.get("currentPage"), 10);
   if (!Number.isNaN(cp) && cp >= 1) currentPage = cp;
+
+  // 参数校验的绑定
+  validation.bindIntRangeInput(jumpPageInputEl, 1, 5);
 
   renderTable();
 }
