@@ -16,7 +16,6 @@ const prevPageEl = document.getElementById("prevPage");
 const nextPageEl = document.getElementById("nextPage");
 const jumpPageInputEl = document.getElementById("jumpPageInput");
 const jumpPageBtnEl = document.getElementById("jumpPageBtn");
-const genDocxBtnEl = document.getElementById("genDocxBtn");
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return "";
@@ -200,6 +199,63 @@ nextPageEl.addEventListener("click", () => {
   }
 });
 
+// 指定跳转按钮
+jumpPageBtnEl.addEventListener("click", () => {
+  const target = parseInt(jumpPageInputEl.value, 10);
+
+  if (!Number.isNaN(target) && target >= 1 && target <= poetryList.length) {
+    currentPage = target;
+    renderTable(false);
+  } else {
+    msgTool.myMessageError(`请输入 1 到 ${poetryList.length} 之间的页码`);
+  }
+});
+
+// 指定跳转输入框
+jumpPageInputEl.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    jumpPageBtnEl.click();
+  }
+});
+
 function loadPage() {}
 
 loadPage();
+
+// ---------------------------------------------
+
+// 下载 DOCX dialog
+const genDocxBtnEl = document.getElementById("genDocxBtn");
+
+function downloadDocxFile() {
+  const formData = new FormData(searchFormEl);
+  const data = Object.fromEntries(formData.entries());
+
+  const res = validateDownloadDocxFile(data);
+  if (!res.ok) {
+    msgTool.myMessageError(res.msg);
+    return;
+  }
+
+  const params = new URLSearchParams({
+    mt: data.margin,
+    mb: data.margin,
+    ml: data.margin,
+    mr: data.margin,
+    col: data.columnCount,
+    filename: `${data.docxFilename}.docx`,
+
+    // enablePage=1开启页码
+    enablePage: data.enablePageNumber === "on" ? 1 : 0,
+    minID: data.minID,
+    limit: data.limit,
+  });
+
+  req.downloadFile(`/api/gen-quick?${params.toString()}`);
+}
+
+genDocxBtnEl.addEventListener("click", (e) => {
+  e.preventDefault();
+
+  downloadDocxFile();
+});

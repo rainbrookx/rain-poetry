@@ -260,7 +260,7 @@ jumpPageInputEl.addEventListener("keydown", (e) => {
   }
 });
 
-function loadSearchForm() {
+function loadPage() {
   const params = new URLSearchParams(window.location.search);
 
   // 通用恢复所有 query 到同名表单控件，避开 form.title/action/method 等属性冲突
@@ -273,14 +273,10 @@ function loadSearchForm() {
   const cp = parseInt(params.get("currentPage"), 10);
   if (!Number.isNaN(cp) && cp >= 1) currentPage = cp;
 
-  // 参数校验的绑定
-  // TODO 需要修改
-  validation.bindIntRangeInput(jumpPageInputEl, 1, 5);
-
   renderTable();
 }
 
-loadSearchForm();
+loadPage();
 
 // ---------------------------------------------
 
