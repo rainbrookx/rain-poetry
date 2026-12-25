@@ -53,20 +53,20 @@ async function renderTable() {
     }
   }
 
-  poetryTableBodyEl.innerHTML = `
-  <tr>
-    <td colspan="7" class="py-8 text-center">
-      <div class="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600">
-        <span>加载中</span>
-        <span class="flex gap-0.5">
-          <span class="w-1 h-1 rounded-full bg-indigo-500 animate-bounce [animation-delay:-0.3s]"></span>
-          <span class="w-1 h-1 rounded-full bg-indigo-500 animate-bounce [animation-delay:-0.15s]"></span>
-          <span class="w-1 h-1 rounded-full bg-indigo-500 animate-bounce"></span>
-        </span>
-      </div>
-    </td>
-  </tr>
-  `;
+  poetryTableBodyEl.innerHTML = html`<tr>
+      <td colspan="7" class="py-8 text-center">
+        <div class="inline-flex text-indigo-600">
+          <span>加载中</span>
+          <span class="flex gap-0.5">
+            <span class="w-1 [animation-delay:-0.3s]"></span>
+            <span class="w-1 [animation-delay:-0.15s]"></span>
+            <span class="w-1 animate-bounce"></span>
+          </span>
+        </div>
+      </td>
+    </tr>
+    h-1 animate-bounce items-center gap-1.5 rounded-full bg-indigo-500 text-sm
+    font-medium`;
 
   const rs = await req.request(`/api/poetry?${params.toString()}`);
 
@@ -91,32 +91,43 @@ async function renderTable() {
       } catch (err) {
         tags = [];
       }
-      return `
-      <tr class="border-b border-gray-200 hover:bg-gray-100/70 transition-colors">
-        <td class="px-4 py-3">
-          <input
-            type="checkbox"
-            class="row-checkbox w-4 h-4 accent-gray-700 cursor-pointer"
-            data-id="${item.poetryId}"
-            ${selectedIds.has(item.poetryId) ? "checked" : ""}
-          />
-        </td>
-        <td class="px-4 py-3 text-gray-500">${escapeHtml(item.poetryId)}</td>
-        <td class="px-4 py-3 text-gray-800 font-medium" title="${escapeHtml(item.title)}">
-          <div class="line-clamp-3">${escapeHtml(item.title)}</div>
-        </td>
-        <td class="px-4 py-3 text-gray-600 max-w-md" title="${escapeHtml(item.content)}">
-          <div class="line-clamp-3">${escapeHtml(item.content)}</div>
-        </td>
-        <td class="px-4 py-3 text-gray-600">${escapeHtml(item.dynasty)}</td>
-        <td class="px-4 py-3 text-gray-700">
-          <div class="line-clamp-3">${escapeHtml(item.author)}</div>
-        </td>
-        <td class="px-4 py-3 text-gray-600" title="${escapeHtml(tags.join("、"))}">
-          <div class="line-clamp-3">${escapeHtml(tags.join("、"))}</div>
-        </td>
-      </tr>
-    `;
+      return html`
+        <tr
+          class="border-b border-gray-200 transition-colors hover:bg-gray-100/70"
+        >
+          <td class="px-4 py-3">
+            <input
+              type="checkbox"
+              class="row-checkbox h-4 w-4 cursor-pointer accent-gray-700"
+              data-id="${item.poetryId}"
+              ${selectedIds.has(item.poetryId) ? "checked" : ""}
+            />
+          </td>
+          <td class="px-4 py-3 text-gray-500">${escapeHtml(item.poetryId)}</td>
+          <td
+            class="px-4 py-3 font-medium text-gray-800"
+            title="${escapeHtml(item.title)}"
+          >
+            <div class="line-clamp-3">${escapeHtml(item.title)}</div>
+          </td>
+          <td
+            class="max-w-md px-4 py-3 text-gray-600"
+            title="${escapeHtml(item.content)}"
+          >
+            <div class="line-clamp-3">${escapeHtml(item.content)}</div>
+          </td>
+          <td class="px-4 py-3 text-gray-600">${escapeHtml(item.dynasty)}</td>
+          <td class="px-4 py-3 text-gray-700">
+            <div class="line-clamp-3">${escapeHtml(item.author)}</div>
+          </td>
+          <td
+            class="px-4 py-3 text-gray-600"
+            title="${escapeHtml(tags.join("、"))}"
+          >
+            <div class="line-clamp-3">${escapeHtml(tags.join("、"))}</div>
+          </td>
+        </tr>
+      `;
     })
     .join("");
 
