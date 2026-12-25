@@ -33,8 +33,6 @@ async function renderTable(isFetch) {
   const token = ++renderToken;
 
   if (isFetch === true) {
-    poetryTableBodyEl.innerHTML = req.loadingHTML;
-
     // 获取前端页面的查询参数
     const formData = new FormData(searchFormEl);
     const data = Object.fromEntries(formData.entries());
@@ -48,6 +46,8 @@ async function renderTable(isFetch) {
       minID: data.minID,
       limit: data.limit,
     });
+
+    poetryTableBodyEl.innerHTML = req.loadingHTML;
 
     const rs = await req.request(`/api/gen-quick-preview?${params.toString()}`);
 

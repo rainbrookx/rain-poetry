@@ -311,7 +311,12 @@ function downloadDocxFile() {
     enablePage: data.enablePageNumber === "on" ? 1 : 0,
     idList: Array.from(selectedIds).join(","),
   });
+
   req.downloadFile(`/api/gen-by-selected?${params.toString()}`);
+
+  selectedIds.clear();
+  renderTable();
+  updateSelectedCount();
 }
 
 // 参数校验

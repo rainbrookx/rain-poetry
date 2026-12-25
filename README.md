@@ -30,8 +30,6 @@
 ### 2. 前端 build
 
 ```pwsh
-pnpm install
-
 pnpm build
 ```
 
@@ -40,8 +38,6 @@ pnpm build
 - **注意**：一定要先构建前端，因为使用 GoLang 的 `embed` 嵌入了前端
 
 ```pwsh
-go mod download
-
 $env:CGO_ENABLED="0"; go build -o "rain_poetry.exe" .\cmd\server\main.go
 ```
 

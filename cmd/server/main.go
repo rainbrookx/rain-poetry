@@ -1,9 +1,11 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"log"
 	"net/http"
@@ -84,8 +86,8 @@ func main() {
 
 	log.Println("收到退出信号，开始优雅关闭服务...")
 
-	// 给关闭操作设置超时
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	// Windows 控制台关闭后系统只给约 5 秒，超时设短一点更安全
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 
 	if err := srv.Shutdown(ctx); err != nil {
@@ -96,6 +98,10 @@ func main() {
 
 	// 数据库关闭由 defer 执行
 	log.Println("程序退出")
+
+	fmt.Print("\n按回车键退出...")
+	scanner := bufio.NewScanner(os.Stdin)
+	scanner.Scan()
 }
 
 // corsMiddleware CORS 中间件
