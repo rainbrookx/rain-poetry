@@ -7,9 +7,6 @@ const pageSize = 20;
 let currentPage = 1;
 let totalPages = 1;
 
-// 使用 Set 保存已选 poetryId，翻页后选择状态不会丢失
-const selectedIds = new Set();
-
 const searchFormEl = document.getElementById("searchForm");
 const poetryTableBodyEl = document.getElementById("poetryTableBody");
 const totalCountBottomEl = document.getElementById("totalCountBottom");
@@ -49,20 +46,28 @@ async function renderTable() {
     }
   }
 
-  poetryTableBodyEl.innerHTML = /* HTML */ `<tr>
+  poetryTableBodyEl.innerHTML = /* HTML */ `
+    <tr>
       <td colspan="7" class="py-8 text-center">
-        <div class="inline-flex text-indigo-600">
+        <div
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600"
+        >
           <span>加载中</span>
           <span class="flex gap-0.5">
-            <span class="w-1 [animation-delay:-0.3s]"></span>
-            <span class="w-1 [animation-delay:-0.15s]"></span>
-            <span class="w-1 animate-bounce"></span>
+            <span
+              class="h-1 w-1 animate-bounce rounded-full bg-indigo-500 [animation-delay:-0.3s]"
+            ></span>
+            <span
+              class="h-1 w-1 animate-bounce rounded-full bg-indigo-500 [animation-delay:-0.15s]"
+            ></span>
+            <span
+              class="h-1 w-1 animate-bounce rounded-full bg-indigo-500"
+            ></span>
           </span>
         </div>
       </td>
     </tr>
-    h-1 animate-bounce items-center gap-1.5 rounded-full bg-indigo-500 text-sm
-    font-medium`;
+  `;
 
   const rs = await req.request(`/api/poetry?${params.toString()}`);
 

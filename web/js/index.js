@@ -52,20 +52,28 @@ async function renderTable() {
     }
   }
 
-  poetryTableBodyEl.innerHTML = /* HTML */ `<tr>
+  poetryTableBodyEl.innerHTML = /* HTML */ `
+    <tr>
       <td colspan="7" class="py-8 text-center">
-        <div class="inline-flex text-indigo-600">
+        <div
+          class="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600"
+        >
           <span>加载中</span>
           <span class="flex gap-0.5">
-            <span class="w-1 [animation-delay:-0.3s]"></span>
-            <span class="w-1 [animation-delay:-0.15s]"></span>
-            <span class="w-1 animate-bounce"></span>
+            <span
+              class="h-1 w-1 animate-bounce rounded-full bg-indigo-500 [animation-delay:-0.3s]"
+            ></span>
+            <span
+              class="h-1 w-1 animate-bounce rounded-full bg-indigo-500 [animation-delay:-0.15s]"
+            ></span>
+            <span
+              class="h-1 w-1 animate-bounce rounded-full bg-indigo-500"
+            ></span>
           </span>
         </div>
       </td>
     </tr>
-    h-1 animate-bounce items-center gap-1.5 rounded-full bg-indigo-500 text-sm
-    font-medium`;
+  `;
 
   const rs = await req.request(`/api/poetry?${params.toString()}`);
 
@@ -307,6 +315,14 @@ const dialogFormEl = document.getElementById("dialogForm");
 const dialogCancelBtnEl = document.getElementById("dialogCancelBtn");
 
 function downloadDocxFile() {
+  msgTool.myMessageError("请先选择需要导出的诗词");
+  if (selectedIds.size <= 0) {
+    msgTool.myMessageError("请先选择需要导出的诗词");
+    backdropEl.classList.add("hidden");
+    exportDialogEl.close();
+    return;
+  }
+
   const formData = new FormData(dialogFormEl);
   const data = Object.fromEntries(formData.entries());
   const res = validateDownloadDocxFile(data);
@@ -337,23 +353,23 @@ function downloadDocxFile() {
 function validateDownloadDocxFile(data) {
   // margin：1~5
   const margin = Number(data.margin);
-  if (!Number.isInteger(margin) || margin < 1 || margin > 5) {
-    return { ok: false, msg: "margin 必须是 1~5 的整数" };
+  if (margin < 1 || margin > 5) {
+    return { ok: false, msg: "页边距 范围 1~5" };
   }
 
   // columnCount：1~3
   const columnCount = Number(data.columnCount);
   if (!Number.isInteger(columnCount) || columnCount < 1 || columnCount > 3) {
-    return { ok: false, msg: "columnCount 必须是 1~3 的整数" };
+    return { ok: false, msg: "分栏数 范围 1~3 的整数" };
   }
 
   // docxFilename：非空、长度≤100
   const docxFilename = (data.docxFilename ?? "").trim();
   if (docxFilename === "") {
-    return { ok: false, msg: "docxFilename 不能为空" };
+    return { ok: false, msg: "文件名 不能为空" };
   }
   if (docxFilename.length > 100) {
-    return { ok: false, msg: "docxFilename 不能超过100个字符" };
+    return { ok: false, msg: "文件名 不能超过100个字符" };
   }
 
   return { ok: true, msg: "校验通过" };
