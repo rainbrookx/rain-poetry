@@ -70,7 +70,8 @@ func main() {
 
 	// 启动 HTTP 服务
 	go func() {
-		log.Println("listening on " + cfg.App.Addr)
+		log.Printf("浏览器打开：http://%s", cfg.App.Addr)
+		log.Println("Ctrl + C：关闭服务")
 		if err = srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("HTTP 服务启动失败: %v", err)
 		}
