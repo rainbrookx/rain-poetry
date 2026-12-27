@@ -25,7 +25,18 @@
 
 ### 1. 数据库生成
 
-<!-- TODO 需要添加 Python 脚本一件生成数据库 -->
+```sql
+CREATE TABLE tb_poetry (
+    poetry_id INTEGER PRIMARY KEY,
+    title     TEXT,
+    content   TEXT,
+    dynasty   TEXT,
+    author    TEXT,
+    tags      TEXT
+);
+```
+
+古诗词数据来源和数据预处理参考：<https://github.com/rainbrookx/datasets/tree/main/byj233--ChinesePoetryLibrary>
 
 ### 2. 前端 build
 
